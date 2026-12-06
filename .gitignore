@@ -1,9 +1,43 @@
-/dist
-/node_modules
-/**/.env
-/package-lock.json
-/quickdb.json
-/*.zip
-/*.rar
-/*.tar.gz
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+quickdb.json
+*.db
+*.sqlite
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Archives
+*.zip
+*.rar
+*.tar.gz
+*.7z
+
+# Misc
+.cache/
+coverage/
 project_snapshot.txt

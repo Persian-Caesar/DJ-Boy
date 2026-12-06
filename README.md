@@ -1,91 +1,196 @@
 # DJ-Boy
 
 <div align="center">
-    <img src="https://badges.aleen42.com/src/npm.svg">
-    <img src="https://badges.aleen42.com/src/node.svg">
-    <img src="https://badges.aleen42.com/src/javascript.svg">
-    <img src="https://img.shields.io/github/v/release/Persian-Caesar/DJ-Boy?label=Version">
-    <div>
-        <img src="https://img.shields.io/github/license/Persian-Caesar/DJ-Boy?label=License">
-        <img src="https://img.shields.io/github/last-commit/Persian-Caesar/DJ-Boy?label=Last Commit">
-        <img src="https://img.shields.io/github/release-date/Persian-Caesar/DJ-Boy?label=Last Release">
-    </div>
-    <img src="https://img.shields.io/github/forks/Persian-Caesar/DJ-Boy?label=Forks">
-    <img src="https://img.shields.io/github/stars/Persian-Caesar/DJ-Boy?label=Stars">
-    <img src="https://img.shields.io/github/watchers/Persian-Caesar/DJ-Boy?label=Watchers">
-    <img src="https://img.shields.io/github/languages/code-size/Persian-Caesar/DJ-Boy?label=Code Size">
-    <img src="https://img.shields.io/github/directory-file-count/Persian-Caesar/DJ-Boy?label=Files">
-    <div>
-        <img style="display:block;margin-left:auto;margin-right:auto;width:30%;" src="https://github-readme-stats.vercel.app/api/pin/?username=Persian-Caesar&repo=DJ-Boy&theme=react">
-    </div>
+
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![License](https://img.shields.io/badge/license-BSD--3--Clause-green)
+![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)
+![Discord.js](https://img.shields.io/badge/discord.js-v14-blue)
+
+**High-performance Discord music bot with a beautiful custom music panel, dual database support, and modern TypeScript architecture.**
+
+[Support Server](https://discord.gg/AfkuXgCKAQ) • [Invite](https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=3230729&scope=bot%20applications.commands)
+
 </div>
 
+---
 
-Music player on discord with custom channel feature.
+## ✨ Features
 
-## Contact:
+- **Custom Music Panel** – Dedicated text channel where users simply type a song name or URL
+- **Lavalink Powered** – Stable, high-quality audio with multiple public nodes out of the box
+- **Dual Database** – Choose between lightweight **JSON** (quick.db) or scalable **MongoDB**
+- **Modern UI/UX** – Clean embeds, intuitive control buttons, queue select menu
+- **Full TypeScript** – Strict typing, better maintainability and developer experience
+- **Slash + Prefix Commands** – Fully supports both interaction styles
+- **Anti-Crash System** – Robust error handling and optional webhook logging
+- **Multi-language Ready** – Easy to extend localization
+- **Performance Focused** – Optimized event handling, efficient database access, smart caching
+
+---
+
+## 📋 Requirements
+
+- **Node.js** 18 or higher
+- A Discord Bot Token ([Discord Developer Portal](https://discord.com/developers/applications))
+- (Optional) MongoDB instance if you prefer MongoDB over JSON
+
+---
+
+## 🚀 Quick Start
+
+### 1. Clone & Install
+
+```bash
+git clone https://github.com/Persian-Caesar/DJ-Boy.git
+cd DJ-Boy
+npm install
+```
+
+### 2. Configure Environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and fill in at least:
+
+```env
+token=YOUR_BOT_TOKEN
+prefix=!
+database_type=json          # or mongodb
+# database_mongoURL=...     # only if using mongodb
+```
+
+### 3. Build & Run
+
+```bash
+npm run build
+npm start
+```
+
+For development with hot-reload:
+
+```bash
+npm run dev
+```
+
+---
+
+## ⚙️ Configuration
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `token` | Discord bot token | — |
+| `prefix` | Message command prefix | `!` |
+| `default_language` | Default language (`en` / `fa`) | `en` |
+| `database_type` | `json` or `mongodb` | `json` |
+| `database_mongoURL` | MongoDB connection string | — |
+| `status_activity` | JSON array of status texts | — |
+| `status_type` | JSON array of activity types | — |
+| `status_presence` | JSON array of presence statuses | `["online"]` |
+| `anti_crash` | Enable process error handlers | `true` |
+| `logger` | Send errors to webhook | `true` |
+| `owners` | JSON array of owner user IDs | `[]` |
+
+Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedCommands}`
+
+---
+
+## 🎵 How the Music Panel Works
+
+1. An administrator runs `/setup` (or `!setup`) in any text channel (or specifies one).
+2. The bot posts a persistent **Music Controller** embed with disabled controls.
+3. Users type a song name, YouTube/Spotify/SoundCloud link, etc. in that channel.
+4. The bot joins the user’s voice channel, starts playback, and updates the panel with:
+   - Now Playing embed
+   - Volume / Loop / Shuffle status
+   - Interactive buttons (Previous, Pause/Resume, Skip, Stop, Volume, Loop, Shuffle…)
+   - Queue select menu
+5. When the queue finishes, the panel returns to the idle state.
+
+---
+
+## 🛠️ Available Commands
+
+| Command | Description | Permissions |
+|---------|-------------|-------------|
+| `/setup [channel]` | Create the music panel | Manage Channels, Manage Guild |
+| `/help` | Interactive command list | — |
+| `/ping` | Latency & database info | — |
+
+Message aliases are also supported (e.g. `!setup`, `!h`, `!ping`).
+
+---
+
+## 🗄️ Database
+
+### JSON (default)
+- Zero configuration
+- Uses `quick.db` + JSONDriver
+- Perfect for small/medium bots
+
+### MongoDB
+```env
+database_type=mongodb
+database_mongoURL=mongodb+srv://user:pass@cluster.mongodb.net/djboy
+```
+- Recommended for large bots or multiple instances
+- Uses Mongoose under the hood
+
+---
+
+## 📁 Project Structure
+
+```
+dj-boy/
+├── src/
+│   ├── commands/          # Slash & message commands
+│   ├── events/            # Discord event handlers
+│   ├── database/          # JSON + MongoDB implementations
+│   ├── functions/         # Shared utilities & UI builders
+│   ├── handlers/          # Command & event loaders
+│   ├── types/             # TypeScript interfaces
+│   ├── config.ts          # Central configuration
+│   └── index.ts           # Entry point
+├── dist/                  # Compiled JavaScript
+├── .env.example
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+---
+
+## 🎨 Customization
+
+- **Colors** → `src/config.ts` → `colors` object
+- **Lavalink nodes** → `src/config.ts` → `lavalink.nodes`
+- **Embeds & Buttons** → `src/functions/playerUI.ts`
+- **Status messages** → `.env` → `status_activity`
+
+---
+
+## 🤝 Support & Credits
+
+Developed with ❤️ by **Sobhan-SRZA (mr.sinre)** for **Persian Caesar**.
+
+- GitHub: [Sobhan-SRZA](https://github.com/Sobhan-SRZA)
+- Organization: [Persian Caesar](https://github.com/Persian-Caesar)
+- Support: [dsc.gg/persian-caesar](https://dsc.gg/persian-caesar)
+
+If you use this code, please give credit to **Persian Caesar**.
+
+---
+
+## 📄 License
+
+This project is licensed under the **BSD 3-Clause License**.  
+See the [LICENSE](LICENSE) file for details.
+
+---
+
 <div align="center">
-  <a href="https://srza.ir" target="_blank">
-   <img align="left" src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/social.png" alt="Sobhan-SRZA social" width=400px>
-  </a>
-
-  <a href="https://t.me/d_opa_mine" target="_blank">
-   <img alt="Telegram"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/telegram-ch.svg"
-    height="30" />
-  </a>
-
-  <a href="https://t.me/Sobhan_SRZA" target="_blank">
-   <img alt="Telegram"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/telegram-ac.svg"
-    height="30" />
-  </a>
-
-  <a href="https://www.instagram.com/mr.sinre?igsh=cWk1aHdhaGRnOGg%3D&utm_source=qr" target="_blank">
-   <img alt="Instagram"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/instagram.svg"
-    height="30" />
-  </a>
-
-  <a href="https://www.twitch.tv/sobhan_srza" target="_blank">
-   <img alt="Twitch"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/twitch.svg"
-    height="30" />
-  </a>
-
-  <a href="https://www.youtube.com/@mr_sinre?app=desktop&sub_confirmation=1" target="_blank">
-   <img alt="YouTube"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/youtube.svg"
-    height="30" />
-  </a>
-  
-  <a href="https://github.com/Sobhan-SRZA" target="_blank">
-   <img alt="Github"
-    src="https://raw.githubusercontent.com/Sobhan-SRZA/Sobhan-SRZA/refs/heads/main/images/github.svg"
-    height="30" />
-  </a>
-  
-  <p align="left">
-   <a href="https://discord.gg/xh2S2h67UW" target="_blank">
-    <img src="https://discord.com/api/guilds/1054814674979409940/widget.png?style=banner2" alt="pc-development.png">
-   </a>
-  </p>
-
-  <p align="right">
-   <a href="https://discord.gg/54zDNTAymF" target="_blank">
-    <img src="https://discord.com/api/guilds/1181764925874507836/widget.png?style=banner2" alt="pc-club.png">
-   </a>
-  </p>
-
-  <div align="center">
-   <a href="https://discord.com/users/865630940361785345" target="_blank">
-    <img alt="My Discord Account" src="https://discord.c99.nl/widget/theme-1/865630940361785345.png" />
-   </a>
-    <a href="https://discord.com/users/986314682547716117" target="_blank" align="right">
-    <img alt="Team Discord Account" src="https://discord.c99.nl/widget/theme-1/986314682547716117.png" />
-   </a>
-  </div>
-
- </div>
-
+  <sub>Built with TypeScript • discord.js v14 • Lavalink</sub>
 </div>

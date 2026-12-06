@@ -1,21 +1,53 @@
 {
   "name": "dj-boy",
-  "version": "0.7.0",
-  "main": "index.js",
-  "author": "Sobhan-SRZA (mr.sinre)",
-  "description": "Music player on discord with custom channel feature.",
-  "license": "BSD-3-Clause",
+  "version": "0.8.0",
+  "description": "High-performance Discord music bot with custom music panel, Lavalink support, and dual database (JSON / MongoDB).",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node ."
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "clean": "rimraf dist",
+    "rebuild": "npm run clean && npm run build"
+  },
+  "keywords": [
+    "discord",
+    "music-bot",
+    "lavalink",
+    "discord.js",
+    "typescript",
+    "dj-boy"
+  ],
+  "author": "Sobhan-SRZA (mr.sinre)",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Persian-Caesar/DJ-Boy"
+  },
+  "bugs": {
+    "url": "https://github.com/Persian-Caesar/DJ-Boy/issues"
+  },
+  "homepage": "https://github.com/Persian-Caesar/DJ-Boy#readme",
+  "engines": {
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "@persian-caesar/discord-player": "^1.2.0",
     "cli-color": "^2.0.4",
-    "discord.js": "^14.19.3",
-    "dotenv": "^16.5.0",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "mongoose": "^8.8.3",
     "opusscript": "^0.0.8",
     "quick.db": "^9.1.7",
     "write-file-atomic": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/cli-color": "^2.0.6",
+    "@types/node": "^22.10.1",
+    "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.2"
   }
 }
