@@ -7,7 +7,7 @@
  * please make sure to credit "Persian Caesar" in your documentation or communications.
  */
 
-import { ChannelType, Message } from "discord.js";
+import { ChannelType, Message, TextChannel } from "discord.js";
 import { MusicPlayer } from "@persian-caesar/discord-player";
 import { BotClient } from "../../types";
 import { error } from "../../functions/error";
@@ -42,7 +42,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
 
     const voiceChannel = message.member?.voice?.channel;
     if (!voiceChannel) {
-      const reply = await message.channel.send({
+      const reply = await (message.channel as TextChannel).send({
         content: `${message.author} You need to join a voice channel first.`
       });
       setTimeout(() => reply.delete().catch(() => null), 5000);
@@ -52,7 +52,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
     let player = client.players.get(message.guild.id);
 
     if (player && player.channel?.id !== voiceChannel.id) {
-      const reply = await message.channel.send({
+      const reply = await (message.channel as TextChannel).send({
         content: `${message.author} I'm already playing in <#${player.channel?.id}>.`
       });
       setTimeout(() => reply.delete().catch(() => null), 5000);
@@ -61,7 +61,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
 
     // Permission checks
     if (!voiceChannel.viewable || !voiceChannel.joinable) {
-      const reply = await message.channel.send({
+      const reply = await (message.channel as TextChannel).send({
         content: `${message.author} I need **View Channel** and **Connect** permissions.`
       });
       setTimeout(() => reply.delete().catch(() => null), 5000);
@@ -69,7 +69,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
     }
 
     if (voiceChannel.full) {
-      const reply = await message.channel.send({
+      const reply = await (message.channel as TextChannel).send({
         content: `${message.author} The voice channel is full.`
       });
       setTimeout(() => reply.delete().catch(() => null), 5000);
@@ -128,7 +128,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
       });
 
       player.on("error", async (err: any) => {
-        const reply = await message.channel.send({
+        const reply = await (message.channel as TextChannel).send({
           content: `⚠️ ${err.message || "An error occurred while playing."}`
         });
         setTimeout(() => reply.delete().catch(() => null), 6000);
@@ -146,7 +146,7 @@ export default async function musicMessageCreate(client: BotClient, message: Mes
       }
     }
 
-    const searching = await message.channel.send({ content: `🔍 Searching for \`${query.slice(0, 50)}\`...` });
+    const searching = await (message.channel as TextChannel).send({ content: `🔍 Searching for \`${query.slice(0, 50)}\`...` });
 
     try {
       await player.play(finalQuery);

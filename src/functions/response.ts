@@ -30,12 +30,12 @@ export async function response(
   data: InteractionReplyOptions | MessageCreateOptions
 ): Promise<Message | null> {
   try {
-    if ("user" in interaction && typeof (interaction as any).isChatInputCommand === "function") {
-      const i = interaction as ChatInputCommandInteraction;
+    if ("user" in interaction && typeof interaction.isChatInputCommand() === "function") {
+      const i = interaction;
       if (i.deferred || i.replied) {
         return (await i.editReply(data as any)) as Message;
       }
-      return (await i.reply({ ...(data as any), fetchReply: true })) as Message;
+      return (await i.fetchReply({ ...(data as any) })) as Message;
     }
 
     return await (interaction as Message).reply(data as MessageCreateOptions);

@@ -36,7 +36,7 @@ export class JSONDatabase extends Database {
     return value;
   }
 
-  async delete(key: string): Promise<boolean> {
+  async delete(key: string): Promise<number> {
     return await this.db.delete(key);
   }
 

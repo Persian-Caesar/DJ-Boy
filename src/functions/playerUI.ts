@@ -95,7 +95,7 @@ export function createNowPlayingEmbed(
       },
       {
         name: "📋 Queue",
-        value: `${player.queue?.length ?? 0} track(s)`,
+        value: `${(player as any).queue?.length ?? 0} track(s)`,
         inline: true
       }
     )

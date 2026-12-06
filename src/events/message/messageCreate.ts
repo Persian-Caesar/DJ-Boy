@@ -12,7 +12,8 @@ import {
   Collection,
   EmbedBuilder,
   Message,
-  PermissionsBitField
+  PermissionsBitField,
+  TextChannel
 } from "discord.js";
 import { BotClient } from "../../types";
 import { config } from "../../config";
@@ -106,7 +107,7 @@ export default async function messageCreate(client: BotClient, message: Message)
     setTimeout(() => timestamps.delete(message.author.id), cooldownAmount);
 
     // Execute
-    await message.channel.sendTyping();
+    await (message.channel as TextChannel).sendTyping();
     await command.run(client, message, args);
     await client.db.add("totalCommandsUsed", 1);
   } catch (err) {

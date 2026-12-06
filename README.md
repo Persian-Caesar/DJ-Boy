@@ -82,20 +82,20 @@ npm run dev
 
 ## ⚙️ Configuration
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `token` | Discord bot token | — |
-| `prefix` | Message command prefix | `!` |
-| `default_language` | Default language (`en` / `fa`) | `en` |
-| `database_type` | `json` or `mongodb` | `json` |
-| `database_mongoURL` | MongoDB connection string | — |
-| `status_activity` | JSON array of status texts | — |
-| `status_type` | JSON array of activity types | — |
-| `status_presence` | JSON array of presence statuses | `["online"]` |
-| `support_stats` | Public channel ID for live status message | — |
-| `anti_crash` | Enable process error handlers | `true` |
-| `logger` | Send logs to Discord webhooks | `true` |
-| `owners` | JSON array of owner user IDs | `[]` |
+| Variable            | Description                               | Default      |
+| ------------------- | ----------------------------------------- | ------------ |
+| `token`             | Discord bot token                         | —            |
+| `prefix`            | Message command prefix                    | `!`          |
+| `default_language`  | Default language (`en` / `fa`)            | `en`         |
+| `database_type`     | `json` or `mongodb`                       | `json`       |
+| `database_mongoURL` | MongoDB connection string                 | —            |
+| `status_activity`   | JSON array of status texts                | —            |
+| `status_type`       | JSON array of activity types              | —            |
+| `status_presence`   | JSON array of presence statuses           | `["online"]` |
+| `support_stats`     | Public channel ID for live status message | —            |
+| `anti_crash`        | Enable process error handlers             | `true`       |
+| `logger`            | Send logs to Discord webhooks             | `true`       |
+| `owners`            | JSON array of owner user IDs              | `[]`         |
 
 Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedCommands}`
 
@@ -103,11 +103,11 @@ Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedComma
 
 Create **three** webhooks in three different channels and put their URLs in `.env`:
 
-| Variable | Purpose |
-|----------|---------|
+| Variable             | Purpose                          |
+| -------------------- | -------------------------------- |
 | `webhook_status_url` | Guild join/leave & system status |
-| `webhook_bugs_url` | Runtime errors & exceptions |
-| `webhook_report_url` | User reports |
+| `webhook_bugs_url`   | Runtime errors & exceptions      |
+| `webhook_report_url` | User reports                     |
 
 Optional: `webhook_*_username` and `webhook_*_avatar` for each.
 
@@ -137,11 +137,11 @@ Set `support_stats` to a channel ID. The bot will:
 
 ## 🛠️ Available Commands
 
-| Command | Description | Permissions |
-|---------|-------------|-------------|
-| `/setup [channel]` | Create the music panel | Manage Channels, Manage Guild |
-| `/help` | Interactive command list | — |
-| `/ping` | Latency & database info | — |
+| Command            | Description              | Permissions                   |
+| ------------------ | ------------------------ | ----------------------------- |
+| `/setup [channel]` | Create the music panel   | Manage Channels, Manage Guild |
+| `/help`            | Interactive command list | —                             |
+| `/ping`            | Latency & database info  | —                             |
 
 Message aliases are also supported (e.g. `!setup`, `!h`, `!ping`).
 

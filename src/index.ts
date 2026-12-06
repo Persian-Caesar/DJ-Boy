@@ -48,12 +48,12 @@ client.cooldowns = new Collection();
 client.players = new Collection();
 
 // Lavalink Manager
-client.manager = new LavalinkManager(client, {
+client.manager = LavalinkManager(client as any, {
   send(id: string, payload: any) {
     const guild = client.guilds.cache.get(id);
     if (guild) guild.shard.send(payload);
   },
-  nodes: config.lavalink.nodes
+  nodes: config.lavalink.nodes as any
 });
 
 async function bootstrap() {
