@@ -14,6 +14,7 @@ import { config } from "../../config";
 import { post, logger } from "../../functions/logger";
 import { error } from "../../functions/error";
 import { chooseRandom, replaceValues } from "../../functions/utils";
+import { startStatusWatcher } from "../../functions/statusManager";
 import clc from "cli-color";
 
 /**
@@ -113,7 +114,10 @@ export default async function ready(client: BotClient): Promise<void> {
           `${Math.round((os.totalmem() - os.freemem()) / 1024 / 1024).toLocaleString()}/${Math.round(os.totalmem() / 1024 / 1024).toLocaleString()} MB`
         )
     );
+
+    // Public status channel (auto-repost + hourly refresh)
+    startStatusWatcher(client);
   } catch (err) {
-    error(err);
+    error(err, "ready event");
   }
 }

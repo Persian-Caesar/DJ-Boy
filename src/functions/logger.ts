@@ -8,56 +8,193 @@
  */
 
 import clc from "cli-color";
+import {
+  AttachmentBuilder,
+  EmbedBuilder,
+  WebhookClient,
+  type APIEmbedField
+} from "discord.js";
+import { config } from "../config";
 
-type LogLevel = "S" | "E" | "W" | "I" | "D";
+/* -------------------------------------------------------------------------- */
+/*                              Console Logger                                */
+/* -------------------------------------------------------------------------- */
 
-const levelColors: Record<LogLevel, string> = {
-  S: "greenBright",
-  E: "redBright",
-  W: "yellowBright",
-  I: "cyanBright",
-  D: "magentaBright"
+export type LogLevel = "S" | "E" | "W" | "I" | "D";
+
+const LEVEL_META: Record<LogLevel, { label: string; color: keyof typeof clc }> = {
+  S: { label: "SUCCESS", color: "greenBright" },
+  E: { label: "ERROR", color: "redBright" },
+  W: { label: "WARN", color: "yellowBright" },
+  I: { label: "INFO", color: "cyanBright" },
+  D: { label: "DEBUG", color: "magentaBright" }
 };
 
 /**
- * Pretty console logger with colored prefixes.
+ * Pretty colored console logger.
  */
 export function post(
-  data: any,
+  data: unknown,
   level: LogLevel = "I",
-  color1?: string,
-  color2?: string
+  _color1?: string,
+  _color2?: string
 ): void {
-  const prefixColor = (color1 || levelColors[level]) as keyof typeof clc;
-  const textColor = (color2 || "white") as keyof typeof clc;
-
-  const prefix = (clc as any)[prefixColor](`[${level}]〢┃  `);
+  const meta = LEVEL_META[level];
+  const prefix = (clc as any)[meta.color](`[${meta.label}]〢┃  `);
 
   if (typeof data === "string") {
     console.log(
       prefix +
         data
           .split("\n")
-          .map((line) => (clc as any)[textColor](line))
+          .map((line) => clc.white(line))
           .join(`\n${prefix}`)
     );
-  } else if (typeof data === "object") {
-    console.log(prefix + (clc as any)[textColor](JSON.stringify(data, null, 2)));
+  } else if (typeof data === "object" && data !== null) {
+    console.log(prefix + clc.white(JSON.stringify(data, null, 2)));
   } else {
-    console.log(prefix + (clc as any)[textColor](String(data)));
+    console.log(prefix + clc.white(String(data)));
   }
 }
 
 /**
- * Simple structured logger used during startup.
+ * Startup / general structured logger (branded).
  */
 export function logger(data: string): void {
-  const logstring = `${clc.yellowBright(`[G]〢┃  ${clc.greenBright("Persian Caesar")}`)}${clc.magenta(" 〢 ")}`;
+  const brand =
+    `${clc.yellowBright(`[G]〢┃  ${clc.greenBright("Persian Caesar")}`)}` +
+    `${clc.magenta(" 〢 ")}`;
+
   console.log(
-    logstring +
+    brand +
       data
         .split("\n")
-        .map((d) => clc.green(d))
-        .join(`\n${logstring}`)
+        .map((line) => clc.green(line))
+        .join(`\n${brand}`)
   );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         Discord Webhook Logger                             */
+/* -------------------------------------------------------------------------- */
+
+export type WebhookChannel = "status" | "bugs" | "report";
+
+interface WebhookPayload {
+  content?: string;
+  embeds?: EmbedBuilder[];
+  files?: AttachmentBuilder[];
+  username?: string;
+  avatarURL?: string;
+}
+
+/**
+ * Returns a ready-to-use WebhookClient for the given channel, or null if not configured.
+ */
+function getWebhook(channel: WebhookChannel): WebhookClient | null {
+  const cfg = config.discord.support.webhooks[channel];
+  if (!cfg?.url) return null;
+  return new WebhookClient({ url: cfg.url });
+}
+
+/**
+ * Sends a payload to one of the three dedicated webhook channels.
+ * Never throws – failures are logged to console only.
+ */
+export async function sendWebhook(
+  channel: WebhookChannel,
+  payload: WebhookPayload
+): Promise<boolean> {
+  if (!config.source.logger) return false;
+
+  const webhook = getWebhook(channel);
+  if (!webhook) return false;
+
+  const cfg = config.discord.support.webhooks[channel];
+
+  try {
+    await webhook.send({
+      content: payload.content,
+      embeds: payload.embeds,
+      files: payload.files,
+      username: payload.username || cfg.username || "DJ-Boy",
+      avatarURL: payload.avatarURL || cfg.avatar || undefined
+    });
+    return true;
+  } catch (err) {
+    console.error(`[Webhook:${channel}] Failed to send:`, err);
+    return false;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         High-level Log Helpers                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Log a runtime error to the **bugs** webhook with a rich embed.
+ */
+export async function logError(err: unknown, context?: string): Promise<void> {
+  const errorObj = err instanceof Error ? err : new Error(String(err));
+  const stack = errorObj.stack || errorObj.message;
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  // Always print to console
+  post(context ? `${context}\n${stack}` : stack, "E");
+
+  if (!config.source.logger) return;
+
+  const fields: APIEmbedField[] = [
+    { name: "Name", value: `\`${errorObj.name || "Error"}\``, inline: true },
+    { name: "Time", value: `<t:${timestamp}:F>`, inline: true }
+  ];
+
+  if (context) {
+    fields.push({ name: "Context", value: context.slice(0, 1024), inline: false });
+  }
+
+  // Short stack → embed, long stack → attachment
+  if (stack.length <= 3900) {
+    const embed = new EmbedBuilder()
+      .setTitle("⚠️ Runtime Error")
+      .setColor(config.colors.error)
+      .setDescription(`\`\`\`js\n${stack.slice(0, 3900)}\`\`\``)
+      .addFields(fields)
+      .setFooter({ text: "DJ-Boy Error Logger" })
+      .setTimestamp();
+
+    await sendWebhook("bugs", { embeds: [embed] });
+  } else {
+    const embed = new EmbedBuilder()
+      .setTitle("⚠️ Runtime Error (stack attached)")
+      .setColor(config.colors.error)
+      .addFields(fields)
+      .setFooter({ text: "DJ-Boy Error Logger" })
+      .setTimestamp();
+
+    await sendWebhook("bugs", {
+      embeds: [embed],
+      files: [
+        new AttachmentBuilder(Buffer.from(stack), { name: "error-stack.txt" })
+      ]
+    });
+  }
+}
+
+/**
+ * Log a guild join / leave event to the **status** webhook.
+ */
+export async function logStatus(embed: EmbedBuilder): Promise<void> {
+  await sendWebhook("status", { embeds: [embed] });
+}
+
+/**
+ * Log a user report to the **report** webhook.
+ */
+export async function logReport(embed: EmbedBuilder, username?: string, avatarURL?: string): Promise<void> {
+  await sendWebhook("report", {
+    embeds: [embed],
+    username,
+    avatarURL
+  });
 }

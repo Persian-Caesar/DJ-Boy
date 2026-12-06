@@ -24,7 +24,9 @@
 - **Modern UI/UX** – Clean embeds, intuitive control buttons, queue select menu
 - **Full TypeScript** – Strict typing, better maintainability and developer experience
 - **Slash + Prefix Commands** – Fully supports both interaction styles
-- **Anti-Crash System** – Robust error handling and optional webhook logging
+- **Anti-Crash System** – Robust error handling and professional webhook logging
+- **Three-Channel Logging** – Separate webhooks for Status, Bugs and Reports (no threads)
+- **Public Live Status** – Auto-updating status message with Refresh button (recreates if deleted)
 - **Multi-language Ready** – Easy to extend localization
 - **Performance Focused** – Optimized event handling, efficient database access, smart caching
 
@@ -90,11 +92,32 @@ npm run dev
 | `status_activity` | JSON array of status texts | — |
 | `status_type` | JSON array of activity types | — |
 | `status_presence` | JSON array of presence statuses | `["online"]` |
+| `support_stats` | Public channel ID for live status message | — |
 | `anti_crash` | Enable process error handlers | `true` |
-| `logger` | Send errors to webhook | `true` |
+| `logger` | Send logs to Discord webhooks | `true` |
 | `owners` | JSON array of owner user IDs | `[]` |
 
 Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedCommands}`
+
+### Webhooks (3 separate channels)
+
+Create **three** webhooks in three different channels and put their URLs in `.env`:
+
+| Variable | Purpose |
+|----------|---------|
+| `webhook_status_url` | Guild join/leave & system status |
+| `webhook_bugs_url` | Runtime errors & exceptions |
+| `webhook_report_url` | User reports |
+
+Optional: `webhook_*_username` and `webhook_*_avatar` for each.
+
+### Public Live Status
+
+Set `support_stats` to a channel ID. The bot will:
+1. Post a rich status embed (servers, users, memory, CPU, uptime, ping, version…)
+2. Add a **Refresh** button + Invite / Support links
+3. Automatically recreate the message if someone deletes it (checked every 5 min)
+4. Auto-refresh content every hour
 
 ---
 

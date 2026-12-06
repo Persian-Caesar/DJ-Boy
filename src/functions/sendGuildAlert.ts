@@ -7,10 +7,11 @@
  * please make sure to credit "Persian Caesar" in your documentation or communications.
  */
 
-import { EmbedBuilder, Guild, WebhookClient } from "discord.js";
+import { EmbedBuilder, Guild } from "discord.js";
 import { BotClient } from "../types";
 import { config } from "../config";
 import { error } from "./error";
+import { logStatus } from "./logger";
 
 interface SendGuildAlertOptions {
   client: BotClient;
@@ -20,18 +21,17 @@ interface SendGuildAlertOptions {
 }
 
 /**
- * Sends a rich guild join/leave notification.
+ * Sends a rich guild join/leave notification to the **status** webhook channel.
  */
 export async function sendGuildAlert(options: SendGuildAlertOptions): Promise<void> {
   const { client, guild, isWebhook = false, description } = options;
 
   try {
-    if (!isWebhook || !config.discord.support.webhook.url) return;
-
-    const webhook = new WebhookClient({ url: config.discord.support.webhook.url });
+    if (!isWebhook) return;
 
     let ownerTag = "Unknown";
     let ownerId = guild.ownerId;
+
     try {
       const owner = await guild.fetchOwner();
       ownerTag = owner.user.tag;
@@ -40,8 +40,14 @@ export async function sendGuildAlert(options: SendGuildAlertOptions): Promise<vo
       // ignore
     }
 
+    const isLeave =
+      description?.toLowerCase().includes("removed") ||
+      description?.toLowerCase().includes("left");
+
     const embed = new EmbedBuilder()
-      .setDescription(description || `Server count: \`${client.guilds.cache.size}\``)
+      .setDescription(
+        description || `Server count: \`${client.guilds.cache.size.toLocaleString()}\``
+      )
       .addFields(
         {
           name: "👑 Owner",
@@ -59,11 +65,7 @@ export async function sendGuildAlert(options: SendGuildAlertOptions): Promise<vo
           inline: false
         }
       )
-      .setColor(
-        description?.toLowerCase().includes("removed") || description?.toLowerCase().includes("left")
-          ? config.colors.error
-          : config.colors.success
-      )
+      .setColor(isLeave ? config.colors.error : config.colors.success)
       .setThumbnail(guild.iconURL({ size: 256 }))
       .setFooter({
         text: client.user!.tag,
@@ -71,18 +73,8 @@ export async function sendGuildAlert(options: SendGuildAlertOptions): Promise<vo
       })
       .setTimestamp();
 
-    const payload: any = {
-      embeds: [embed],
-      username: config.discord.support.webhook.username,
-      avatarURL: config.discord.support.webhook.avatar || undefined
-    };
-
-    if (config.discord.support.webhook.threads.status) {
-      payload.threadId = config.discord.support.webhook.threads.status;
-    }
-
-    await webhook.send(payload);
+    await logStatus(embed);
   } catch (err) {
-    error(err);
+    error(err, "sendGuildAlert");
   }
 }

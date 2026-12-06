@@ -10,10 +10,16 @@
 import { ButtonInteraction, MessageFlags } from "discord.js";
 import { BotClient } from "../../types";
 import { error } from "../../functions/error";
-import { createNowPlayingEmbed, createControlButtons, createQueueMenu, createPanelEmbed } from "../../functions/playerUI";
+import {
+  createNowPlayingEmbed,
+  createControlButtons,
+  createQueueMenu,
+  createPanelEmbed
+} from "../../functions/playerUI";
+import { buildStatusEmbed, buildStatusComponents } from "../../functions/statusEmbed";
 
 /**
- * Handles music control button interactions.
+ * Handles all button interactions (music controls + status refresh).
  */
 export default async function buttonInteraction(
   client: BotClient,
@@ -21,6 +27,19 @@ export default async function buttonInteraction(
 ): Promise<void> {
   try {
     if (!interaction.isButton()) return;
+
+    /* -------------------- Public Status Refresh -------------------- */
+    if (interaction.customId === "status:refresh") {
+      await interaction.deferUpdate();
+
+      const embed = await buildStatusEmbed(client);
+      const components = buildStatusComponents(client.user!.id);
+
+      await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
+      return;
+    }
+
+    /* -------------------- Music Controls -------------------- */
     if (!interaction.customId.startsWith("music:")) return;
 
     const action = interaction.customId.split(":")[1];
@@ -96,7 +115,6 @@ export default async function buttonInteraction(
         }
         break;
       case "queue":
-        // Just acknowledge – queue is shown in the select menu
         break;
       default:
         break;
@@ -118,7 +136,6 @@ export default async function buttonInteraction(
         await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
       }
     } else {
-      // Reset to idle panel
       const embed = createPanelEmbed(
         client.user!.username,
         client.user!.displayAvatarURL(),
@@ -131,6 +148,6 @@ export default async function buttonInteraction(
       await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
     }
   } catch (err) {
-    error(err);
+    error(err, "buttonInteraction");
   }
 }

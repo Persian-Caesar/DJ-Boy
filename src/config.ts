@@ -50,18 +50,32 @@ export const config = {
     support: {
       invite: process.env.support_url || "https://discord.gg/AfkuXgCKAQ",
       id: process.env.support_id || "",
+      /** Public channel ID where the live bot status message is posted */
       statsChannel: process.env.support_stats || "",
-      webhook: {
-        url: process.env.webhook_url || "",
-        avatar: process.env.webhook_avatar || "",
-        username: process.env.webhook_username || "DJ-Boy Logger",
-        threads: {
-          status: process.env.webhook_thread_status || "",
-          bugs: process.env.webhook_thread_bugs || "",
-          report: process.env.webhook_thread_report || ""
+      owners: parseJSONArray(process.env.owners),
+      /**
+       * Three independent webhooks (one channel each – no threads).
+       * status → guild join/leave & system status
+       * bugs   → runtime errors & exceptions
+       * report → user reports
+       */
+      webhooks: {
+        status: {
+          url: process.env.webhook_status_url || "",
+          username: process.env.webhook_status_username || "DJ-Boy Status",
+          avatar: process.env.webhook_status_avatar || ""
+        },
+        bugs: {
+          url: process.env.webhook_bugs_url || "",
+          username: process.env.webhook_bugs_username || "DJ-Boy Errors",
+          avatar: process.env.webhook_bugs_avatar || ""
+        },
+        report: {
+          url: process.env.webhook_report_url || "",
+          username: process.env.webhook_report_username || "DJ-Boy Reports",
+          avatar: process.env.webhook_report_avatar || ""
         }
-      },
-      owners: parseJSONArray(process.env.owners)
+      }
     }
   },
   lavalink: {
