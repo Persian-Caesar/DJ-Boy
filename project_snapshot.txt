@@ -1,0 +1,3291 @@
+.env.example
+```
+# ========================
+# DJ-Boy v0.8.0 Configuration
+# ========================
+
+# Bot Token (required)
+token=
+
+# Message command prefix
+prefix=!
+
+# Default language (en / fa)
+default_language=en
+
+# ========================
+# Database
+# ========================
+# Type: "json" | "mongodb"
+database_type=json
+
+# MongoDB connection string (only required if database_type=mongodb)
+# Example: mongodb+srv://user:pass@cluster.mongodb.net/djboy
+database_mongoURL=
+
+# ========================
+# Bot Status
+# ========================
+# Activity texts (JSON array). Variables: {members}, {servers}, {prefix}, {usedCommands}
+status_activity=["Listening to {members} users", "Playing in {servers} servers", "Use {prefix}help"]
+
+# Status types: Competing | Listening | Playing | Streaming | Watching | Custom
+status_type=["Listening", "Playing", "Custom"]
+
+# Presence: online | dnd | idle | offline
+status_presence=["online"]
+
+# ========================
+# Support & Logging
+# ========================
+support_id=
+support_url=https://discord.gg/AfkuXgCKAQ
+
+# Public channel ID where the live bot status message is posted
+# (rich embed + Refresh button, auto-restored if deleted)
+support_stats=
+
+# Bot owners (JSON array of user IDs)
+owners=[]
+
+# ========================
+# Webhooks (3 separate channels – no threads)
+# ========================
+# Status channel webhook (guild join/leave, system events)
+webhook_status_url=
+webhook_status_username=DJ-Boy Status
+webhook_status_avatar=
+
+# Bugs / Errors channel webhook (runtime exceptions)
+webhook_bugs_url=
+webhook_bugs_username=DJ-Boy Errors
+webhook_bugs_avatar=
+
+# Reports channel webhook (user reports)
+webhook_report_url=
+webhook_report_username=DJ-Boy Reports
+webhook_report_avatar=
+
+# ========================
+# Features
+# ========================
+# Enable anti-crash handlers
+anti_crash=true
+
+# Restrict bot to one guild only
+one_guild=false
+
+# Send logs & errors to Discord webhooks
+logger=true
+
+```
+
+.gitignore
+```
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+quickdb.json
+*.db
+*.sqlite
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Archives
+*.zip
+*.rar
+*.tar.gz
+*.7z
+
+# Misc
+.cache/
+coverage/
+project_snapshot.txt
+
+```
+
+LICENSE
+```
+BSD 3-Clause License
+
+Copyright (c) 2021-2025, Sobhan-SRZA (mr.sinre) & Persian Caesar
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+```
+
+README.md
+```
+# DJ-Boy
+
+<div align="center">
+
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![License](https://img.shields.io/badge/license-BSD--3--Clause-green)
+![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)
+![Discord.js](https://img.shields.io/badge/discord.js-v14-blue)
+
+**High-performance Discord music bot with a beautiful custom music panel, dual database support, and modern TypeScript architecture.**
+
+[Support Server](https://discord.gg/AfkuXgCKAQ) • [Invite](https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=3230729&scope=bot%20applications.commands)
+
+</div>
+
+---
+
+## ✨ Features
+
+- **Custom Music Panel** – Dedicated text channel where users simply type a song name or URL
+- **Lavalink Powered** – Stable, high-quality audio with multiple public nodes out of the box
+- **Dual Database** – Choose between lightweight **JSON** (quick.db) or scalable **MongoDB**
+- **Modern UI/UX** – Clean embeds, intuitive control buttons, queue select menu
+- **Full TypeScript** – Strict typing, better maintainability and developer experience
+- **Slash + Prefix Commands** – Fully supports both interaction styles
+- **Anti-Crash System** – Robust error handling and professional webhook logging
+- **Three-Channel Logging** – Separate webhooks for Status, Bugs and Reports (no threads)
+- **Public Live Status** – Auto-updating status message with Refresh button (recreates if deleted)
+- **Multi-language Ready** – Easy to extend localization
+- **Performance Focused** – Optimized event handling, efficient database access, smart caching
+
+---
+
+## 📋 Requirements
+
+- **Node.js** 18 or higher
+- A Discord Bot Token ([Discord Developer Portal](https://discord.com/developers/applications))
+- (Optional) MongoDB instance if you prefer MongoDB over JSON
+
+---
+
+## 🚀 Quick Start
+
+### 1. Clone & Install
+
+```bash
+git clone https://github.com/Persian-Caesar/DJ-Boy.git
+cd DJ-Boy
+npm install
+```
+
+### 2. Configure Environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and fill in at least:
+
+```env
+token=YOUR_BOT_TOKEN
+prefix=!
+database_type=json          # or mongodb
+# database_mongoURL=...     # only if using mongodb
+```
+
+### 3. Build & Run
+
+```bash
+npm run build
+npm start
+```
+
+For development with hot-reload:
+
+```bash
+npm run dev
+```
+
+---
+
+## ⚙️ Configuration
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `token` | Discord bot token | — |
+| `prefix` | Message command prefix | `!` |
+| `default_language` | Default language (`en` / `fa`) | `en` |
+| `database_type` | `json` or `mongodb` | `json` |
+| `database_mongoURL` | MongoDB connection string | — |
+| `status_activity` | JSON array of status texts | — |
+| `status_type` | JSON array of activity types | — |
+| `status_presence` | JSON array of presence statuses | `["online"]` |
+| `support_stats` | Public channel ID for live status message | — |
+| `anti_crash` | Enable process error handlers | `true` |
+| `logger` | Send logs to Discord webhooks | `true` |
+| `owners` | JSON array of owner user IDs | `[]` |
+
+Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedCommands}`
+
+### Webhooks (3 separate channels)
+
+Create **three** webhooks in three different channels and put their URLs in `.env`:
+
+| Variable | Purpose |
+|----------|---------|
+| `webhook_status_url` | Guild join/leave & system status |
+| `webhook_bugs_url` | Runtime errors & exceptions |
+| `webhook_report_url` | User reports |
+
+Optional: `webhook_*_username` and `webhook_*_avatar` for each.
+
+### Public Live Status
+
+Set `support_stats` to a channel ID. The bot will:
+1. Post a rich status embed (servers, users, memory, CPU, uptime, ping, version…)
+2. Add a **Refresh** button + Invite / Support links
+3. Automatically recreate the message if someone deletes it (checked every 5 min)
+4. Auto-refresh content every hour
+
+---
+
+## 🎵 How the Music Panel Works
+
+1. An administrator runs `/setup` (or `!setup`) in any text channel (or specifies one).
+2. The bot posts a persistent **Music Controller** embed with disabled controls.
+3. Users type a song name, YouTube/Spotify/SoundCloud link, etc. in that channel.
+4. The bot joins the user’s voice channel, starts playback, and updates the panel with:
+   - Now Playing embed
+   - Volume / Loop / Shuffle status
+   - Interactive buttons (Previous, Pause/Resume, Skip, Stop, Volume, Loop, Shuffle…)
+   - Queue select menu
+5. When the queue finishes, the panel returns to the idle state.
+
+---
+
+## 🛠️ Available Commands
+
+| Command | Description | Permissions |
+|---------|-------------|-------------|
+| `/setup [channel]` | Create the music panel | Manage Channels, Manage Guild |
+| `/help` | Interactive command list | — |
+| `/ping` | Latency & database info | — |
+
+Message aliases are also supported (e.g. `!setup`, `!h`, `!ping`).
+
+---
+
+## 🗄️ Database
+
+### JSON (default)
+- Zero configuration
+- Uses `quick.db` + JSONDriver
+- Perfect for small/medium bots
+
+### MongoDB
+```env
+database_type=mongodb
+database_mongoURL=mongodb+srv://user:pass@cluster.mongodb.net/djboy
+```
+- Recommended for large bots or multiple instances
+- Uses Mongoose under the hood
+
+---
+
+## 📁 Project Structure
+
+```
+dj-boy/
+├── src/
+│   ├── commands/          # Slash & message commands
+│   ├── events/            # Discord event handlers
+│   ├── database/          # JSON + MongoDB implementations
+│   ├── functions/         # Shared utilities & UI builders
+│   ├── handlers/          # Command & event loaders
+│   ├── types/             # TypeScript interfaces
+│   ├── config.ts          # Central configuration
+│   └── index.ts           # Entry point
+├── dist/                  # Compiled JavaScript
+├── .env.example
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+---
+
+## 🎨 Customization
+
+- **Colors** → `src/config.ts` → `colors` object
+- **Lavalink nodes** → `src/config.ts` → `lavalink.nodes`
+- **Embeds & Buttons** → `src/functions/playerUI.ts`
+- **Status messages** → `.env` → `status_activity`
+
+---
+
+## 🤝 Support & Credits
+
+Developed with ❤️ by **Sobhan-SRZA (mr.sinre)** for **Persian Caesar**.
+
+- GitHub: [Sobhan-SRZA](https://github.com/Sobhan-SRZA)
+- Organization: [Persian Caesar](https://github.com/Persian-Caesar)
+- Support: [dsc.gg/persian-caesar](https://dsc.gg/persian-caesar)
+
+If you use this code, please give credit to **Persian Caesar**.
+
+---
+
+## 📄 License
+
+This project is licensed under the **BSD 3-Clause License**.  
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+  <sub>Built with TypeScript • discord.js v14 • Lavalink</sub>
+</div>
+
+```
+
+package.json
+```
+{
+  "name": "dj-boy",
+  "version": "0.8.0",
+  "description": "High-performance Discord music bot with custom music panel, Lavalink support, and dual database (JSON / MongoDB).",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "clean": "rimraf dist",
+    "rebuild": "npm run clean && npm run build"
+  },
+  "keywords": [
+    "discord",
+    "music-bot",
+    "lavalink",
+    "discord.js",
+    "typescript",
+    "dj-boy"
+  ],
+  "author": "Sobhan-SRZA (mr.sinre)",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Persian-Caesar/DJ-Boy"
+  },
+  "bugs": {
+    "url": "https://github.com/Persian-Caesar/DJ-Boy/issues"
+  },
+  "homepage": "https://github.com/Persian-Caesar/DJ-Boy#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@persian-caesar/discord-player": "^1.2.0",
+    "cli-color": "^2.0.4",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "mongoose": "^8.8.3",
+    "opusscript": "^0.0.8",
+    "quick.db": "^9.1.7",
+    "write-file-atomic": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/cli-color": "^2.0.6",
+    "@types/node": "^22.10.1",
+    "rimraf": "^6.0.1",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.2"
+  }
+}
+
+```
+
+src/commands/Admin/setup.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  ChannelType,
+  ChatInputCommandInteraction,
+  Message,
+  PermissionFlagsBits
+} from "discord.js";
+import { BotClient, Command } from "../../types";
+import { response } from "../../functions/response";
+import { createPanelEmbed, createIdleComponents } from "../../functions/playerUI";
+import { error } from "../../functions/error";
+
+const command: Command = {
+  name: "setup",
+  description: "Set up the music player panel in a text channel.",
+  category: "admin",
+  aliases: ["set", "st", "musicpanel"],
+  usage: "[channel]",
+  cooldown: 10,
+  userPermissions: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageGuild],
+  botPermissions: [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks],
+  onlySlash: true,
+  onlyMessage: true,
+  options: [
+    {
+      name: "channel",
+      description: "The text channel where the music panel will be created.",
+      type: ApplicationCommandOptionType.Channel,
+      channelTypes: [ChannelType.GuildText],
+      required: false
+    },
+    {
+      name: "ephemeral",
+      description: "Whether the reply should be ephemeral.",
+      type: ApplicationCommandOptionType.String,
+      choices: [
+        { name: "Yes", value: "true" },
+        { name: "No", value: "false" }
+      ],
+      required: false
+    }
+  ],
+
+  async run(client: BotClient, interaction: ChatInputCommandInteraction | Message, args: string[]) {
+    try {
+      let channel;
+
+      if ("options" in interaction) {
+        // Slash
+        channel =
+          interaction.options.getChannel("channel") ||
+          (interaction.channel as any);
+      } else {
+        // Message
+        channel =
+          interaction.mentions.channels.first() ||
+          interaction.guild?.channels.cache.get(args[0]) ||
+          interaction.channel;
+      }
+
+      if (!channel || channel.type !== ChannelType.GuildText) {
+        return response(interaction, {
+          content: "Please provide a valid text channel."
+        });
+      }
+
+      const embed = createPanelEmbed(
+        client.user!.username,
+        client.user!.displayAvatarURL(),
+        interaction.guild!.members.me!.displayHexColor
+      );
+
+      const components = createIdleComponents();
+
+      const message = await channel.send({
+        embeds: [embed],
+        components
+      });
+
+      await client.db.set(`musicPanel.${interaction.guild!.id}`, {
+        channelId: channel.id,
+        messageId: message.id
+      });
+
+      return response(interaction, {
+        content: `✅ Music panel has been successfully set up in ${channel}.`
+      });
+    } catch (err) {
+      error(err);
+    }
+  }
+};
+
+export default command;
+
+```
+
+src/commands/Misc/help.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ActionRowBuilder,
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  ButtonBuilder,
+  ButtonStyle,
+  ChatInputCommandInteraction,
+  EmbedBuilder,
+  Message,
+  StringSelectMenuBuilder
+} from "discord.js";
+import { BotClient, Command } from "../../types";
+import { response } from "../../functions/response";
+import { firstUpperCase } from "../../functions/utils";
+import { config } from "../../config";
+
+const command: Command = {
+  name: "help",
+  description: "Display the list of available commands.",
+  category: "misc",
+  aliases: ["h", "commands"],
+  cooldown: 5,
+  onlySlash: true,
+  onlyMessage: true,
+  options: [
+    {
+      name: "ephemeral",
+      description: "Whether the reply should be ephemeral.",
+      type: ApplicationCommandOptionType.String,
+      choices: [
+        { name: "Yes", value: "true" },
+        { name: "No", value: "false" }
+      ],
+      required: false
+    }
+  ],
+
+  async run(client: BotClient, interaction: ChatInputCommandInteraction | Message) {
+    const categories = new Set<string>();
+    client.commands.forEach((cmd) => {
+      if (!cmd.onlyOwner) categories.add(cmd.category);
+    });
+
+    const menuOptions = Array.from(categories).map((cat) => ({
+      label: firstUpperCase(cat),
+      value: cat,
+      description: `View ${cat} commands`
+    }));
+
+    const author =
+      "user" in interaction ? interaction.user : (interaction as Message).author;
+
+    const homeEmbed = new EmbedBuilder()
+      .setAuthor({
+        name: `${client.user!.username} Help Center`,
+        iconURL: client.user!.displayAvatarURL()
+      })
+      .setColor(config.colors.theme)
+      .setThumbnail(client.user!.displayAvatarURL({ size: 256 }))
+      .setDescription(
+        `Hello! I'm **${client.user!.username}**, a high-performance music bot with a beautiful custom panel.\n\n` +
+          `Select a category from the menu below to explore my commands.`
+      )
+      .addFields(
+        {
+          name: "🎵 Music Panel",
+          value: "Use `/setup` to create a dedicated music channel. Then just type song names or links!",
+          inline: false
+        },
+        {
+          name: "📎 Useful Links",
+          value: `[Support Server](${config.discord.support.invite}) • [Invite Me](${config.discord.invites.recommended.replace("{clientId}", client.user!.id)})`,
+          inline: false
+        }
+      )
+      .setFooter({
+        text: `Requested by ${author.tag}`,
+        iconURL: author.displayAvatarURL()
+      })
+      .setTimestamp();
+
+    const menu = new StringSelectMenuBuilder()
+      .setCustomId("help_menu")
+      .setPlaceholder("Select a category...")
+      .addOptions(menuOptions);
+
+    const homeButton = new ButtonBuilder()
+      .setCustomId("help_home")
+      .setLabel("Home")
+      .setStyle(ButtonStyle.Success)
+      .setDisabled(true);
+
+    const message = await response(interaction, {
+      embeds: [homeEmbed],
+      components: [
+        new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu),
+        new ActionRowBuilder<ButtonBuilder>().addComponents(homeButton)
+      ]
+    });
+
+    if (!message) return;
+
+    const collector = message.createMessageComponentCollector({
+      time: 60_000,
+      filter: (i) => i.user.id === author.id
+    });
+
+    collector.on("collect", async (i) => {
+      if (i.isButton() && i.customId === "help_home") {
+        await i.update({
+          embeds: [homeEmbed],
+          components: [
+            new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu.setDisabled(false)),
+            new ActionRowBuilder<ButtonBuilder>().addComponents(homeButton.setDisabled(true))
+          ]
+        });
+        return;
+      }
+
+      if (i.isStringSelectMenu() && i.customId === "help_menu") {
+        const category = i.values[0];
+        const cmds = client.commands.filter((c) => c.category === category);
+
+        let description = "";
+        cmds.forEach((cmd) => {
+          const slash = cmd.onlySlash !== false ? `\`/${cmd.name}\`` : "";
+          const msg = cmd.onlyMessage
+            ? `\`${config.discord.prefix}${cmd.name}${cmd.usage ? " " + cmd.usage : ""}\``
+            : "";
+          const sep = slash && msg ? " | " : "";
+          description += `**${slash}${sep}${msg}**\n${cmd.description}\n\n`;
+        });
+
+        const categoryEmbed = new EmbedBuilder()
+          .setAuthor({
+            name: `${firstUpperCase(category)} Commands`,
+            iconURL: client.user!.displayAvatarURL()
+          })
+          .setColor(config.colors.theme)
+          .setDescription(description || "No commands in this category.")
+          .setFooter({
+            text: `Requested by ${author.tag}`,
+            iconURL: author.displayAvatarURL()
+          })
+          .setTimestamp();
+
+        await i.update({
+          embeds: [categoryEmbed],
+          components: [
+            new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+              menu.setDisabled(false).setOptions(
+                menuOptions.filter((o) => o.value !== category)
+              )
+            ),
+            new ActionRowBuilder<ButtonBuilder>().addComponents(homeButton.setDisabled(false))
+          ]
+        });
+      }
+    });
+
+    collector.on("end", async () => {
+      await message.edit({
+        components: [
+          new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu.setDisabled(true)),
+          new ActionRowBuilder<ButtonBuilder>().addComponents(homeButton.setDisabled(true))
+        ]
+      }).catch(() => null);
+    });
+  }
+};
+
+export default command;
+
+```
+
+src/commands/Misc/ping.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ApplicationCommandOptionType,
+  ChatInputCommandInteraction,
+  EmbedBuilder,
+  Message
+} from "discord.js";
+import { BotClient, Command } from "../../types";
+import { response, editResponse } from "../../functions/response";
+import { config } from "../../config";
+
+const command: Command = {
+  name: "ping",
+  description: "Check the bot's latency and API response time.",
+  category: "misc",
+  aliases: ["latency", "pong"],
+  cooldown: 5,
+  onlySlash: true,
+  onlyMessage: true,
+  options: [
+    {
+      name: "ephemeral",
+      description: "Whether the reply should be ephemeral.",
+      type: ApplicationCommandOptionType.String,
+      choices: [
+        { name: "Yes", value: "true" },
+        { name: "No", value: "false" }
+      ],
+      required: false
+    }
+  ],
+
+  async run(client: BotClient, interaction: ChatInputCommandInteraction | Message) {
+    const sent = await response(interaction, {
+      embeds: [
+        new EmbedBuilder()
+          .setColor(config.colors.info)
+          .setDescription("🏓 Pinging...")
+      ]
+    });
+
+    const wsPing = Math.round(client.ws.ping);
+    const roundtrip =
+      sent && "createdTimestamp" in interaction
+        ? sent.createdTimestamp - interaction.createdTimestamp
+        : sent
+          ? Date.now() - (interaction as Message).createdTimestamp
+          : 0;
+
+    const embed = new EmbedBuilder()
+      .setColor(config.colors.success)
+      .setTitle("🏓 Pong!")
+      .addFields(
+        {
+          name: "📡 WebSocket",
+          value: `\`${wsPing} ms\``,
+          inline: true
+        },
+        {
+          name: "⏱️ Round-trip",
+          value: `\`${roundtrip} ms\``,
+          inline: true
+        },
+        {
+          name: "🗄️ Database",
+          value: `\`${config.source.database.type.toUpperCase()}\``,
+          inline: true
+        }
+      )
+      .setFooter({
+        text: client.user!.username,
+        iconURL: client.user!.displayAvatarURL()
+      })
+      .setTimestamp();
+
+    await editResponse({
+      interaction,
+      message: sent,
+      data: { embeds: [embed] }
+    });
+  }
+};
+
+export default command;
+
+```
+
+src/config.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import dotenv from "dotenv";
+dotenv.config();
+
+function parseJSONArray(value: string | undefined, fallback: string[] = []): string[] {
+  if (!value) return fallback;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const config = {
+  source: {
+    defaultLanguage: process.env.default_language || "en",
+    antiCrash: process.env.anti_crash === "true",
+    oneGuild: process.env.one_guild === "true",
+    logger: process.env.logger === "true",
+    database: {
+      type: (process.env.database_type || "json").toLowerCase() as "json" | "mongodb",
+      mongoURL: process.env.database_mongoURL || ""
+    }
+  },
+  discord: {
+    token: process.env.token || "",
+    prefix: process.env.prefix || "!",
+    status: {
+      activity: parseJSONArray(process.env.status_activity, [
+        "Listening to {members} users",
+        "Playing in {servers} servers"
+      ]),
+      type: parseJSONArray(process.env.status_type, ["Listening", "Playing"]),
+      presence: parseJSONArray(process.env.status_presence, ["online"])
+    },
+    invites: {
+      noPerms: "https://discord.com/api/oauth2/authorize?scope=bot+applications.commands&client_id={clientId}",
+      admin: "https://discord.com/api/oauth2/authorize?scope=bot+applications.commands&client_id={clientId}&permissions=8",
+      recommended: "https://discord.com/api/oauth2/authorize?scope=bot+applications.commands&client_id={clientId}&permissions=3230729"
+    },
+    support: {
+      invite: process.env.support_url || "https://discord.gg/AfkuXgCKAQ",
+      id: process.env.support_id || "",
+      /** Public channel ID where the live bot status message is posted */
+      statsChannel: process.env.support_stats || "",
+      owners: parseJSONArray(process.env.owners),
+      /**
+       * Three independent webhooks (one channel each – no threads).
+       * status → guild join/leave & system status
+       * bugs   → runtime errors & exceptions
+       * report → user reports
+       */
+      webhooks: {
+        status: {
+          url: process.env.webhook_status_url || "",
+          username: process.env.webhook_status_username || "DJ-Boy Status",
+          avatar: process.env.webhook_status_avatar || ""
+        },
+        bugs: {
+          url: process.env.webhook_bugs_url || "",
+          username: process.env.webhook_bugs_username || "DJ-Boy Errors",
+          avatar: process.env.webhook_bugs_avatar || ""
+        },
+        report: {
+          url: process.env.webhook_report_url || "",
+          username: process.env.webhook_report_username || "DJ-Boy Reports",
+          avatar: process.env.webhook_report_avatar || ""
+        }
+      }
+    }
+  },
+  lavalink: {
+    nodes: [
+      { host: "lava-all.ajieblogs.eu.org", port: 443, password: "https://dsc.gg/ajidevserver", secure: true },
+      { host: "lava-v4.ajieblogs.eu.org", port: 443, password: "https://dsc.gg/ajidevserver", secure: true },
+      { host: "lavalinkv4.serenetia.com", port: 443, password: "https://dsc.gg/ajidevserver", secure: true },
+      { host: "pool-us.alfari.id", port: 443, password: "alfari", secure: true },
+      { host: "pool-sg.alfari.id", port: 443, password: "alfari", secure: true },
+      { host: "lavalink_v4.muzykant.xyz", port: 443, password: "https://discord.gg/v6sdrD9kPh", secure: true },
+      { host: "lavalink-v4.triniumhost.com", port: 443, password: "free", secure: true },
+      { host: "lavalink.jirayu.net", port: 443, password: "youshallnotpass", secure: true }
+    ]
+  },
+  colors: {
+    theme: 0x2FB1FA,
+    success: 0x57F287,
+    error: 0xED4245,
+    warning: 0xFEE75C,
+    info: 0x5865F2,
+    dark: 0x2B2D31
+  }
+} as const;
+
+export type Config = typeof config;
+
+```
+
+src/database/Database.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+/**
+ * Abstract database interface supporting both JSON and MongoDB backends.
+ * All methods are async for consistency.
+ */
+export abstract class Database {
+  abstract init(): Promise<void>;
+  abstract get<T = any>(key: string): Promise<T | null>;
+  abstract set<T = any>(key: string, value: T): Promise<T>;
+  abstract delete(key: string): Promise<boolean>;
+  abstract has(key: string): Promise<boolean>;
+  abstract add(key: string, value: number): Promise<number>;
+  abstract sub(key: string, value: number): Promise<number>;
+  abstract push(key: string, value: any): Promise<any>;
+  abstract all(): Promise<Record<string, any>>;
+  abstract deleteAll(): Promise<void>;
+  abstract close(): Promise<void>;
+}
+
+```
+
+src/database/JSONDatabase.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { QuickDB, JSONDriver } from "quick.db";
+import { Database } from "./Database";
+
+/**
+ * High-performance JSON database using quick.db + JSONDriver.
+ * Suitable for small to medium bots.
+ */
+export class JSONDatabase extends Database {
+  private db: QuickDB;
+
+  constructor() {
+    super();
+    this.db = new QuickDB({ driver: new JSONDriver() });
+  }
+
+  async init(): Promise<void> {
+    await this.db.init();
+  }
+
+  async get<T = any>(key: string): Promise<T | null> {
+    const value = await this.db.get(key);
+    return (value as T) ?? null;
+  }
+
+  async set<T = any>(key: string, value: T): Promise<T> {
+    await this.db.set(key, value);
+    return value;
+  }
+
+  async delete(key: string): Promise<boolean> {
+    return await this.db.delete(key);
+  }
+
+  async has(key: string): Promise<boolean> {
+    return await this.db.has(key);
+  }
+
+  async add(key: string, value: number): Promise<number> {
+    return await this.db.add(key, value);
+  }
+
+  async sub(key: string, value: number): Promise<number> {
+    return await this.db.sub(key, value);
+  }
+
+  async push(key: string, value: any): Promise<any> {
+    return await this.db.push(key, value);
+  }
+
+  async all(): Promise<Record<string, any>> {
+    const data = await this.db.all();
+    const result: Record<string, any> = {};
+    for (const item of data) {
+      result[item.id] = item.value;
+    }
+    return result;
+  }
+
+  async deleteAll(): Promise<void> {
+    await this.db.deleteAll();
+  }
+
+  async close(): Promise<void> {
+    // JSON driver does not require explicit close
+  }
+}
+
+```
+
+src/database/MongoDatabase.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import mongoose, { Schema, Model } from "mongoose";
+import { Database } from "./Database";
+
+interface KeyValueDocument {
+  _id: string;
+  value: any;
+}
+
+/**
+ * MongoDB-backed database using Mongoose.
+ * Recommended for large-scale bots or multi-instance deployments.
+ */
+export class MongoDatabase extends Database {
+  private model: Model<KeyValueDocument> | null = null;
+  private connectionString: string;
+
+  constructor(connectionString: string) {
+    super();
+    this.connectionString = connectionString;
+  }
+
+  async init(): Promise<void> {
+    if (mongoose.connection.readyState === 0) {
+      await mongoose.connect(this.connectionString, {
+        maxPoolSize: 10,
+        serverSelectionTimeoutMS: 5000
+      });
+    }
+
+    const schema = new Schema<KeyValueDocument>(
+      {
+        _id: { type: String, required: true },
+        value: { type: Schema.Types.Mixed, required: true }
+      },
+      { collection: "djboy_data", versionKey: false }
+    );
+
+    this.model = mongoose.models.DJBoyData || mongoose.model<KeyValueDocument>("DJBoyData", schema);
+  }
+
+  private ensureModel(): Model<KeyValueDocument> {
+    if (!this.model) {
+      throw new Error("MongoDatabase has not been initialized. Call init() first.");
+    }
+    return this.model;
+  }
+
+  async get<T = any>(key: string): Promise<T | null> {
+    const doc = await this.ensureModel().findById(key).lean();
+    return doc ? (doc.value as T) : null;
+  }
+
+  async set<T = any>(key: string, value: T): Promise<T> {
+    await this.ensureModel().findByIdAndUpdate(
+      key,
+      { value },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+    return value;
+  }
+
+  async delete(key: string): Promise<boolean> {
+    const result = await this.ensureModel().deleteOne({ _id: key });
+    return result.deletedCount > 0;
+  }
+
+  async has(key: string): Promise<boolean> {
+    const count = await this.ensureModel().countDocuments({ _id: key });
+    return count > 0;
+  }
+
+  async add(key: string, value: number): Promise<number> {
+    const current = (await this.get<number>(key)) ?? 0;
+    const newValue = current + value;
+    await this.set(key, newValue);
+    return newValue;
+  }
+
+  async sub(key: string, value: number): Promise<number> {
+    return this.add(key, -value);
+  }
+
+  async push(key: string, value: any): Promise<any> {
+    const current = (await this.get<any[]>(key)) ?? [];
+    if (!Array.isArray(current)) {
+      throw new Error(`Key "${key}" is not an array.`);
+    }
+    current.push(value);
+    await this.set(key, current);
+    return current;
+  }
+
+  async all(): Promise<Record<string, any>> {
+    const docs = await this.ensureModel().find().lean();
+    const result: Record<string, any> = {};
+    for (const doc of docs) {
+      result[doc._id] = doc.value;
+    }
+    return result;
+  }
+
+  async deleteAll(): Promise<void> {
+    await this.ensureModel().deleteMany({});
+  }
+
+  async close(): Promise<void> {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  }
+}
+
+```
+
+src/database/index.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { config } from "../config";
+import { Database } from "./Database";
+import { JSONDatabase } from "./JSONDatabase";
+import { MongoDatabase } from "./MongoDatabase";
+
+/**
+ * Creates and returns the appropriate database instance based on configuration.
+ */
+export function createDatabase(): Database {
+  const type = config.source.database.type;
+
+  if (type === "mongodb") {
+    if (!config.source.database.mongoURL) {
+      throw new Error(
+        'Database type is set to "mongodb" but database_mongoURL is missing in environment variables.'
+      );
+    }
+    return new MongoDatabase(config.source.database.mongoURL);
+  }
+
+  // Default to JSON
+  return new JSONDatabase();
+}
+
+export { Database } from "./Database";
+export { JSONDatabase } from "./JSONDatabase";
+export { MongoDatabase } from "./MongoDatabase";
+
+```
+
+src/events/button/interactionCreate.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { ButtonInteraction, MessageFlags } from "discord.js";
+import { BotClient } from "../../types";
+import { error } from "../../functions/error";
+import {
+  createNowPlayingEmbed,
+  createControlButtons,
+  createQueueMenu,
+  createPanelEmbed
+} from "../../functions/playerUI";
+import { buildStatusEmbed, buildStatusComponents } from "../../functions/statusEmbed";
+
+/**
+ * Handles all button interactions (music controls + status refresh).
+ */
+export default async function buttonInteraction(
+  client: BotClient,
+  interaction: ButtonInteraction
+): Promise<void> {
+  try {
+    if (!interaction.isButton()) return;
+
+    /* -------------------- Public Status Refresh -------------------- */
+    if (interaction.customId === "status:refresh") {
+      await interaction.deferUpdate();
+
+      const embed = await buildStatusEmbed(client);
+      const components = buildStatusComponents(client.user!.id);
+
+      await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
+      return;
+    }
+
+    /* -------------------- Music Controls -------------------- */
+    if (!interaction.customId.startsWith("music:")) return;
+
+    const action = interaction.customId.split(":")[1];
+    const player = client.players.get(interaction.guildId!);
+
+    if (!player) {
+      await interaction.reply({
+        content: "There is no active player in this server.",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    // Only allow users in the same voice channel
+    const memberVoice = interaction.guild!.members.cache.get(interaction.user.id)?.voice.channelId;
+    if (!memberVoice || memberVoice !== player.channel?.id) {
+      await interaction.reply({
+        content: "You must be in the same voice channel as the bot.",
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+
+    await interaction.deferUpdate();
+
+    switch (action) {
+      case "previous":
+        await player.previous?.();
+        break;
+      case "skip":
+        await player.skip?.();
+        break;
+      case "pause":
+        if (player.isPaused?.()) {
+          await player.resume?.();
+        } else {
+          await player.pause?.();
+        }
+        break;
+      case "stop":
+        await player.stop?.(true);
+        client.players.delete(interaction.guildId!);
+        break;
+      case "disconnect":
+        await player.stop?.(false);
+        client.players.delete(interaction.guildId!);
+        break;
+      case "volume_down": {
+        const vol = Math.max(0, (player.getVolume?.() ?? 100) - 10);
+        await player.setVolume?.(vol);
+        break;
+      }
+      case "volume_up": {
+        const vol = Math.min(150, (player.getVolume?.() ?? 100) + 10);
+        await player.setVolume?.(vol);
+        break;
+      }
+      case "loop":
+        if (player.isLoopTrack?.()) {
+          await player.toggleLoopTrack?.();
+          await player.toggleLoopQueue?.();
+        } else if (player.isLoopQueue?.()) {
+          await player.toggleLoopQueue?.();
+        } else {
+          await player.toggleLoopTrack?.();
+        }
+        break;
+      case "shuffle":
+        if (player.isShuffiled?.()) {
+          await player.undoShuffle?.();
+        } else {
+          await player.shuffle?.();
+        }
+        break;
+      case "queue":
+        break;
+      default:
+        break;
+    }
+
+    // Refresh panel if still playing
+    if (client.players.has(interaction.guildId!) && player) {
+      const current = (player as any).current || (player as any).queue?.[0];
+      if (current) {
+        const embed = createNowPlayingEmbed(
+          player,
+          current,
+          interaction.guild!.members.me!.displayHexColor
+        );
+        const components = [
+          createQueueMenu((player as any).queue || []),
+          ...createControlButtons(false)
+        ];
+        await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
+      }
+    } else {
+      const embed = createPanelEmbed(
+        client.user!.username,
+        client.user!.displayAvatarURL(),
+        interaction.guild!.members.me!.displayHexColor
+      );
+      const components = [
+        createQueueMenu([]),
+        ...createControlButtons(true)
+      ];
+      await interaction.message.edit({ embeds: [embed], components }).catch(() => null);
+    }
+  } catch (err) {
+    error(err, "buttonInteraction");
+  }
+}
+
+```
+
+src/events/command/interactionCreate.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ChatInputCommandInteraction,
+  Collection,
+  EmbedBuilder,
+  MessageFlags,
+  PermissionsBitField
+} from "discord.js";
+import { BotClient } from "../../types";
+import { error } from "../../functions/error";
+import { config } from "../../config";
+
+/**
+ * Handles slash command interactions.
+ */
+export default async function interactionCreate(
+  client: BotClient,
+  interaction: ChatInputCommandInteraction
+): Promise<void> {
+  try {
+    if (!interaction.isChatInputCommand()) return;
+
+    const command = client.commands.get(interaction.commandName);
+    if (!command) return;
+
+    // Build args from options
+    const args: string[] = [];
+    for (const option of interaction.options.data) {
+      if (option.type === 1) {
+        // Subcommand
+        if (option.name) args.push(option.name);
+        option.options?.forEach((x) => {
+          if (x.value !== undefined) args.push(String(x.value));
+        });
+      } else if (option.value !== undefined) {
+        args.push(String(option.value));
+      }
+    }
+
+    // Permission checks
+    if (interaction.guild) {
+      if (command.botPermissions?.length) {
+        const missing = command.botPermissions.filter(
+          (perm) => !interaction.guild!.members.me!.permissions.has(perm)
+        );
+        if (missing.length) {
+          await interaction.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setColor(config.colors.warning)
+                .setDescription(
+                  `I am missing the following permissions to run this command:\n${missing.map((p) => `\`${p}\``).join(", ")}`
+                )
+            ],
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+      }
+
+      if (command.userPermissions?.length) {
+        const missing = command.userPermissions.filter(
+          (perm) => !interaction.memberPermissions?.has(perm)
+        );
+        if (missing.length) {
+          await interaction.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setColor(config.colors.error)
+                .setDescription(
+                  `You are missing the following permissions:\n${missing.map((p) => `\`${p}\``).join(", ")}`
+                )
+            ],
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+      }
+    }
+
+    // Cooldown
+    if (!client.cooldowns.has(command.name)) {
+      client.cooldowns.set(command.name, new Collection());
+    }
+
+    const now = Date.now();
+    const timestamps = client.cooldowns.get(command.name)!;
+    const cooldownAmount = (command.cooldown ?? 3) * 1000;
+
+    if (timestamps.has(interaction.user.id)) {
+      const expiration = timestamps.get(interaction.user.id)! + cooldownAmount;
+      if (now < expiration) {
+        const expiredTimestamp = Math.round(expiration / 1000);
+        await interaction.reply({
+          content: `You are on cooldown. Try again <t:${expiredTimestamp}:R>.`,
+          flags: MessageFlags.Ephemeral
+        });
+        return;
+      }
+    }
+
+    timestamps.set(interaction.user.id, now);
+    setTimeout(() => timestamps.delete(interaction.user.id), cooldownAmount);
+
+    // Defer & run
+    const ephemeral = interaction.options.getString("ephemeral") === "true";
+    await interaction.deferReply({
+      flags: ephemeral ? MessageFlags.Ephemeral : undefined
+    });
+
+    await command.run(client, interaction, args);
+    await client.db.add("totalCommandsUsed", 1);
+  } catch (err) {
+    error(err);
+  }
+}
+
+```
+
+src/events/guild/guildCreate.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { Guild } from "discord.js";
+import { BotClient } from "../../types";
+import { error } from "../../functions/error";
+import { sendGuildAlert } from "../../functions/sendGuildAlert";
+
+export default async function guildCreate(client: BotClient, guild: Guild): Promise<void> {
+  try {
+    await sendGuildAlert({
+      client,
+      guild,
+      isWebhook: true,
+      description: `**-# I've just joined a new server. Now serving \`${client.guilds.cache.size.toLocaleString()}\` servers.**`
+    });
+  } catch (err) {
+    error(err);
+  }
+}
+
+```
+
+src/events/guild/guildDelete.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { Guild } from "discord.js";
+import { BotClient } from "../../types";
+import { error } from "../../functions/error";
+import { sendGuildAlert } from "../../functions/sendGuildAlert";
+
+export default async function guildDelete(client: BotClient, guild: Guild): Promise<void> {
+  try {
+    await sendGuildAlert({
+      client,
+      guild,
+      isWebhook: true,
+      description: `**-# I've been removed from a server. Still serving \`${client.guilds.cache.size.toLocaleString()}\` servers.**`
+    });
+  } catch (err) {
+    error(err);
+  }
+}
+
+```
+
+src/events/message/messageCreate.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ChannelType,
+  Collection,
+  EmbedBuilder,
+  Message,
+  PermissionsBitField
+} from "discord.js";
+import { BotClient } from "../../types";
+import { config } from "../../config";
+import { error } from "../../functions/error";
+
+/**
+ * Handles prefix-based message commands.
+ */
+export default async function messageCreate(client: BotClient, message: Message): Promise<void> {
+  try {
+    if (message.channel.type === ChannelType.DM) return;
+    if (!message || message.webhookId || message.author.bot) return;
+
+    const prefix = config.discord.prefix;
+    const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const prefixRegex = new RegExp(`^(<@!?${client.user!.id}>|${escapeRegex(prefix)})\\s*`);
+
+    if (!prefixRegex.test(message.content)) return;
+
+    const match = message.content.match(prefixRegex);
+    if (!match || message.content.indexOf(match[0]) !== 0) return;
+
+    const args = message.content.slice(match[0].length).trim().split(/ +/g);
+    const commandName = args.shift()?.toLowerCase();
+    if (!commandName) return;
+
+    const command =
+      client.commands.get(commandName) ||
+      client.commands.find((cmd) => cmd.aliases?.includes(commandName));
+
+    if (!command || !command.onlyMessage) return;
+
+    // Permissions
+    if (message.guild) {
+      if (command.botPermissions?.length) {
+        const missing = command.botPermissions.filter(
+          (perm) => !message.guild!.members.me!.permissions.has(perm)
+        );
+        if (missing.length) {
+          await message.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setColor(config.colors.warning)
+                .setDescription(
+                  `I am missing the following permissions:\n${missing.map((p) => `\`${p}\``).join(", ")}`
+                )
+            ]
+          });
+          return;
+        }
+      }
+
+      if (command.userPermissions?.length) {
+        const missing = command.userPermissions.filter(
+          (perm) => !message.member!.permissions.has(perm)
+        );
+        if (missing.length) {
+          await message.reply({
+            embeds: [
+              new EmbedBuilder()
+                .setColor(config.colors.error)
+                .setDescription(
+                  `You are missing the following permissions:\n${missing.map((p) => `\`${p}\``).join(", ")}`
+                )
+            ]
+          });
+          return;
+        }
+      }
+    }
+
+    // Cooldown
+    if (!client.cooldowns.has(command.name)) {
+      client.cooldowns.set(command.name, new Collection());
+    }
+
+    const now = Date.now();
+    const timestamps = client.cooldowns.get(command.name)!;
+    const cooldownAmount = (command.cooldown ?? 3) * 1000;
+
+    if (timestamps.has(message.author.id)) {
+      const expiration = timestamps.get(message.author.id)! + cooldownAmount;
+      if (now < expiration) {
+        const expiredTimestamp = Math.round(expiration / 1000);
+        await message.reply(`You are on cooldown. Try again <t:${expiredTimestamp}:R>.`);
+        return;
+      }
+    }
+
+    timestamps.set(message.author.id, now);
+    setTimeout(() => timestamps.delete(message.author.id), cooldownAmount);
+
+    // Execute
+    await message.channel.sendTyping();
+    await command.run(client, message, args);
+    await client.db.add("totalCommandsUsed", 1);
+  } catch (err) {
+    error(err);
+  }
+}
+
+```
+
+src/events/music/messageCreate.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { ChannelType, Message } from "discord.js";
+import { MusicPlayer } from "@persian-caesar/discord-player";
+import { BotClient } from "../../types";
+import { error } from "../../functions/error";
+import {
+  createNowPlayingEmbed,
+  createControlButtons,
+  createQueueMenu,
+  createPanelEmbed
+} from "../../functions/playerUI";
+
+/**
+ * Handles messages sent in the configured music panel channel.
+ * Plays the requested track and updates the panel.
+ */
+export default async function musicMessageCreate(client: BotClient, message: Message): Promise<void> {
+  try {
+    if (message.channel.type === ChannelType.DM) return;
+    if (!message || message.webhookId || message.author.bot) return;
+    if (!message.guild) return;
+
+    const panel = await client.db.get<{ channelId: string; messageId: string }>(
+      `musicPanel.${message.guild.id}`
+    );
+
+    if (!panel || message.channel.id !== panel.channelId) return;
+
+    const query = message.content.trim();
+    if (!query) return;
+
+    // Delete the user's message for a cleaner look
+    await message.delete().catch(() => null);
+
+    const voiceChannel = message.member?.voice?.channel;
+    if (!voiceChannel) {
+      const reply = await message.channel.send({
+        content: `${message.author} You need to join a voice channel first.`
+      });
+      setTimeout(() => reply.delete().catch(() => null), 5000);
+      return;
+    }
+
+    let player = client.players.get(message.guild.id);
+
+    if (player && player.channel?.id !== voiceChannel.id) {
+      const reply = await message.channel.send({
+        content: `${message.author} I'm already playing in <#${player.channel?.id}>.`
+      });
+      setTimeout(() => reply.delete().catch(() => null), 5000);
+      return;
+    }
+
+    // Permission checks
+    if (!voiceChannel.viewable || !voiceChannel.joinable) {
+      const reply = await message.channel.send({
+        content: `${message.author} I need **View Channel** and **Connect** permissions.`
+      });
+      setTimeout(() => reply.delete().catch(() => null), 5000);
+      return;
+    }
+
+    if (voiceChannel.full) {
+      const reply = await message.channel.send({
+        content: `${message.author} The voice channel is full.`
+      });
+      setTimeout(() => reply.delete().catch(() => null), 5000);
+      return;
+    }
+
+    // Create player if needed
+    if (!player) {
+      player = new MusicPlayer(voiceChannel, message.channel, client.manager, {
+        initialVolume: 100
+      });
+      client.players.set(message.guild.id, player);
+
+      // Event listeners
+      player.on("start", async ({ metadata, queue }: any) => {
+        try {
+          const embed = createNowPlayingEmbed(player!, metadata, message.guild!.members.me!.displayHexColor);
+          const components = [
+            createQueueMenu(queue || []),
+            ...createControlButtons(false)
+          ];
+
+          const panelMsg = await message.channel.messages.fetch(panel.messageId).catch(() => null);
+          if (panelMsg) {
+            await panelMsg.edit({ embeds: [embed], components });
+          }
+        } catch (e) {
+          error(e);
+        }
+      });
+
+      player.on("finish", async () => {
+        try {
+          const embed = createPanelEmbed(
+            client.user!.username,
+            client.user!.displayAvatarURL(),
+            message.guild!.members.me!.displayHexColor
+          );
+          const components = [
+            createQueueMenu([]),
+            ...createControlButtons(true)
+          ];
+
+          const panelMsg = await message.channel.messages.fetch(panel.messageId).catch(() => null);
+          if (panelMsg) {
+            await panelMsg.edit({ embeds: [embed], components });
+          }
+          client.players.delete(message.guild!.id);
+        } catch (e) {
+          error(e);
+        }
+      });
+
+      player.on("disconnect", async () => {
+        client.players.delete(message.guild!.id);
+      });
+
+      player.on("error", async (err: any) => {
+        const reply = await message.channel.send({
+          content: `⚠️ ${err.message || "An error occurred while playing."}`
+        });
+        setTimeout(() => reply.delete().catch(() => null), 6000);
+      });
+    }
+
+    // Resolve short SoundCloud links
+    let finalQuery = query;
+    if (query.startsWith("https://on.soundcloud.com")) {
+      try {
+        const res = await fetch(query.split(" ")[0]);
+        finalQuery = res.url;
+      } catch {
+        // keep original
+      }
+    }
+
+    const searching = await message.channel.send({ content: `🔍 Searching for \`${query.slice(0, 50)}\`...` });
+
+    try {
+      await player.play(finalQuery);
+      await searching.delete().catch(() => null);
+    } catch (playError: any) {
+      await searching.edit({ content: `❌ Could not play: ${playError.message || "Unknown error"}` });
+      setTimeout(() => searching.delete().catch(() => null), 6000);
+    }
+  } catch (err) {
+    error(err);
+  }
+}
+
+```
+
+src/events/ready/ready.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { ActivityType, REST, Routes } from "discord.js";
+import os from "os";
+import { BotClient } from "../../types";
+import { config } from "../../config";
+import { post, logger } from "../../functions/logger";
+import { error } from "../../functions/error";
+import { chooseRandom, replaceValues } from "../../functions/utils";
+import { startStatusWatcher } from "../../functions/statusManager";
+import clc from "cli-color";
+
+/**
+ * Fired when the bot is fully ready.
+ * Registers slash commands and starts status rotation.
+ */
+export default async function ready(client: BotClient): Promise<void> {
+  try {
+    // Register Slash Commands
+    const commands = client.commands
+      .filter((cmd) => cmd.onlySlash !== false)
+      .map((cmd) => ({
+        name: cmd.name,
+        description: cmd.description,
+        options: cmd.options || []
+      }));
+
+    const rest = new REST({ version: "10" }).setToken(client.token);
+
+    post(`Updating ${clc.cyanBright(commands.length)} slash command(s)...`, "S");
+
+    const data = (await rest.put(Routes.applicationCommands(client.user!.id), {
+      body: commands
+    })) as any[];
+
+    post(`${clc.cyanBright(data.length)} slash command(s) successfully registered.`, "S");
+
+    // Attach command IDs
+    const fetched = await client.application!.commands.fetch();
+    for (const [name, cmd] of client.commands) {
+      const slash = fetched.find((c) => c.name === name);
+      if (slash) {
+        (cmd as any).id = slash.id;
+      }
+    }
+
+    // Status rotation
+    setInterval(async () => {
+      if (config.discord.status.activity.length === 0) return;
+
+      const presence = chooseRandom(config.discord.status.presence as string[]);
+      const activityText = chooseRandom(config.discord.status.activity as string[]);
+      const typeName = chooseRandom(config.discord.status.type as string[]);
+
+      const usedCommands = (await client.db.get<number>("totalCommandsUsed")) || 0;
+
+      const name = replaceValues(activityText, {
+        username: client.user!.displayName,
+        servers: client.guilds.cache.size.toLocaleString(),
+        members: client.guilds.cache.reduce((a, b) => a + b.memberCount, 0).toLocaleString(),
+        prefix: config.discord.prefix,
+        usedCommands: usedCommands.toLocaleString()
+      });
+
+      const activityType = (ActivityType as any)[typeName] ?? ActivityType.Custom;
+
+      client.user!.setPresence({
+        status: presence as any,
+        activities: [
+          {
+            type: activityType,
+            name,
+            state: typeName === "Custom" ? name : undefined
+          }
+        ]
+      });
+    }, 30_000);
+
+    // Startup log
+    post(`${clc.blueBright("Discord bot is online!")}\n${clc.cyanBright(client.user!.tag)} is now online.`, "S");
+
+    logger(
+      clc.blueBright("Working Guilds: ") +
+        clc.cyanBright(`${client.guilds.cache.size.toLocaleString()} Servers`) +
+        "\n" +
+        clc.blueBright("Watching Members: ") +
+        clc.cyanBright(
+          `${client.guilds.cache.reduce((a, b) => a + b.memberCount, 0).toLocaleString()} Members`
+        ) +
+        "\n" +
+        clc.blueBright("Commands: ") +
+        clc.cyanBright(
+          `slash[${client.commands.filter((c) => c.onlySlash !== false).size}] & message[${client.commands.filter((c) => c.onlyMessage).size}]`
+        ) +
+        "\n" +
+        clc.blueBright("Discord.js: ") +
+        clc.cyanBright(`v${require("discord.js").version}`) +
+        "\n" +
+        clc.blueBright("Node.js: ") +
+        clc.cyanBright(process.version) +
+        "\n" +
+        clc.blueBright("Platform: ") +
+        clc.cyanBright(`${process.platform} ${process.arch}`) +
+        "\n" +
+        clc.blueBright("Memory: ") +
+        clc.cyanBright(
+          `${Math.round((os.totalmem() - os.freemem()) / 1024 / 1024).toLocaleString()}/${Math.round(os.totalmem() / 1024 / 1024).toLocaleString()} MB`
+        )
+    );
+
+    // Public status channel (auto-repost + hourly refresh)
+    startStatusWatcher(client);
+  } catch (err) {
+    error(err, "ready event");
+  }
+}
+
+```
+
+src/functions/error.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { logError, post } from "./logger";
+
+/**
+ * Centralized error handler used across the entire codebase.
+ * - Prints a colored message to the console
+ * - Forwards the full stack to the dedicated **bugs** webhook
+ * - Never throws (safe to call inside catch blocks)
+ */
+export function error(err: unknown, context?: string): void {
+  // Fire-and-forget – we don't want error logging to block execution
+  logError(err, context).catch((loggerErr) => {
+    post("Error logger itself failed!", "E");
+    console.error(loggerErr);
+    console.error("Original error:", err);
+  });
+}
+
+```
+
+src/functions/logger.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import clc from "cli-color";
+import {
+  AttachmentBuilder,
+  EmbedBuilder,
+  WebhookClient,
+  type APIEmbedField
+} from "discord.js";
+import { config } from "../config";
+
+/* -------------------------------------------------------------------------- */
+/*                              Console Logger                                */
+/* -------------------------------------------------------------------------- */
+
+export type LogLevel = "S" | "E" | "W" | "I" | "D";
+
+const LEVEL_META: Record<LogLevel, { label: string; color: keyof typeof clc }> = {
+  S: { label: "SUCCESS", color: "greenBright" },
+  E: { label: "ERROR", color: "redBright" },
+  W: { label: "WARN", color: "yellowBright" },
+  I: { label: "INFO", color: "cyanBright" },
+  D: { label: "DEBUG", color: "magentaBright" }
+};
+
+/**
+ * Pretty colored console logger.
+ */
+export function post(
+  data: unknown,
+  level: LogLevel = "I",
+  _color1?: string,
+  _color2?: string
+): void {
+  const meta = LEVEL_META[level];
+  const prefix = (clc as any)[meta.color](`[${meta.label}]〢┃  `);
+
+  if (typeof data === "string") {
+    console.log(
+      prefix +
+        data
+          .split("\n")
+          .map((line) => clc.white(line))
+          .join(`\n${prefix}`)
+    );
+  } else if (typeof data === "object" && data !== null) {
+    console.log(prefix + clc.white(JSON.stringify(data, null, 2)));
+  } else {
+    console.log(prefix + clc.white(String(data)));
+  }
+}
+
+/**
+ * Startup / general structured logger (branded).
+ */
+export function logger(data: string): void {
+  const brand =
+    `${clc.yellowBright(`[G]〢┃  ${clc.greenBright("Persian Caesar")}`)}` +
+    `${clc.magenta(" 〢 ")}`;
+
+  console.log(
+    brand +
+      data
+        .split("\n")
+        .map((line) => clc.green(line))
+        .join(`\n${brand}`)
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         Discord Webhook Logger                             */
+/* -------------------------------------------------------------------------- */
+
+export type WebhookChannel = "status" | "bugs" | "report";
+
+interface WebhookPayload {
+  content?: string;
+  embeds?: EmbedBuilder[];
+  files?: AttachmentBuilder[];
+  username?: string;
+  avatarURL?: string;
+}
+
+/**
+ * Returns a ready-to-use WebhookClient for the given channel, or null if not configured.
+ */
+function getWebhook(channel: WebhookChannel): WebhookClient | null {
+  const cfg = config.discord.support.webhooks[channel];
+  if (!cfg?.url) return null;
+  return new WebhookClient({ url: cfg.url });
+}
+
+/**
+ * Sends a payload to one of the three dedicated webhook channels.
+ * Never throws – failures are logged to console only.
+ */
+export async function sendWebhook(
+  channel: WebhookChannel,
+  payload: WebhookPayload
+): Promise<boolean> {
+  if (!config.source.logger) return false;
+
+  const webhook = getWebhook(channel);
+  if (!webhook) return false;
+
+  const cfg = config.discord.support.webhooks[channel];
+
+  try {
+    await webhook.send({
+      content: payload.content,
+      embeds: payload.embeds,
+      files: payload.files,
+      username: payload.username || cfg.username || "DJ-Boy",
+      avatarURL: payload.avatarURL || cfg.avatar || undefined
+    });
+    return true;
+  } catch (err) {
+    console.error(`[Webhook:${channel}] Failed to send:`, err);
+    return false;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                         High-level Log Helpers                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Log a runtime error to the **bugs** webhook with a rich embed.
+ */
+export async function logError(err: unknown, context?: string): Promise<void> {
+  const errorObj = err instanceof Error ? err : new Error(String(err));
+  const stack = errorObj.stack || errorObj.message;
+  const timestamp = Math.floor(Date.now() / 1000);
+
+  // Always print to console
+  post(context ? `${context}\n${stack}` : stack, "E");
+
+  if (!config.source.logger) return;
+
+  const fields: APIEmbedField[] = [
+    { name: "Name", value: `\`${errorObj.name || "Error"}\``, inline: true },
+    { name: "Time", value: `<t:${timestamp}:F>`, inline: true }
+  ];
+
+  if (context) {
+    fields.push({ name: "Context", value: context.slice(0, 1024), inline: false });
+  }
+
+  // Short stack → embed, long stack → attachment
+  if (stack.length <= 3900) {
+    const embed = new EmbedBuilder()
+      .setTitle("⚠️ Runtime Error")
+      .setColor(config.colors.error)
+      .setDescription(`\`\`\`js\n${stack.slice(0, 3900)}\`\`\``)
+      .addFields(fields)
+      .setFooter({ text: "DJ-Boy Error Logger" })
+      .setTimestamp();
+
+    await sendWebhook("bugs", { embeds: [embed] });
+  } else {
+    const embed = new EmbedBuilder()
+      .setTitle("⚠️ Runtime Error (stack attached)")
+      .setColor(config.colors.error)
+      .addFields(fields)
+      .setFooter({ text: "DJ-Boy Error Logger" })
+      .setTimestamp();
+
+    await sendWebhook("bugs", {
+      embeds: [embed],
+      files: [
+        new AttachmentBuilder(Buffer.from(stack), { name: "error-stack.txt" })
+      ]
+    });
+  }
+}
+
+/**
+ * Log a guild join / leave event to the **status** webhook.
+ */
+export async function logStatus(embed: EmbedBuilder): Promise<void> {
+  await sendWebhook("status", { embeds: [embed] });
+}
+
+/**
+ * Log a user report to the **report** webhook.
+ */
+export async function logReport(embed: EmbedBuilder, username?: string, avatarURL?: string): Promise<void> {
+  await sendWebhook("report", {
+    embeds: [embed],
+    username,
+    avatarURL
+  });
+}
+
+```
+
+src/functions/playerUI.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
+  ColorResolvable
+} from "discord.js";
+import { MusicPlayer } from "@persian-caesar/discord-player";
+import { config } from "../config";
+import { createProgressBar, formatDuration } from "./utils";
+
+/**
+ * Creates the default waiting music panel embed.
+ */
+export function createPanelEmbed(clientName: string, clientAvatar: string, color: ColorResolvable): EmbedBuilder {
+  return new EmbedBuilder()
+    .setTitle("🎵 Music Controller")
+    .setDescription(
+      "```\n" +
+      "Waiting for a song...\n" +
+      "```\n" +
+      "> Send a **song name** or **URL** in this channel to start playing.\n" +
+      "> Supported: YouTube, Spotify, SoundCloud, and more."
+    )
+    .setImage("https://media.discordapp.net/attachments/1180530594606760028/1266346269358424074/mic-1132528_1920-min-1024x678.webp")
+    .setColor(color || config.colors.theme)
+    .setFooter({
+      text: `${clientName} • Music Panel`,
+      iconURL: clientAvatar
+    })
+    .setTimestamp();
+}
+
+/**
+ * Builds a rich now-playing embed with progress information.
+ */
+export function createNowPlayingEmbed(
+  player: MusicPlayer,
+  track: any,
+  guildColor?: ColorResolvable
+): EmbedBuilder {
+  const volume = player.getVolume?.() ?? 100;
+  const isPaused = player.isPaused?.() ?? false;
+  const loopMode = player.isLoopQueue?.()
+    ? "🔁 Queue"
+    : player.isLoopTrack?.()
+      ? "🔂 Track"
+      : "➡️ Off";
+  const shuffle = player.isShuffiled?.() ? "On" : "Off";
+
+  const embed = new EmbedBuilder()
+    .setAuthor({
+      name: isPaused ? "⏸️ Paused" : "🎶 Now Playing",
+      iconURL: "https://cdn.discordapp.com/emojis/741612713258556010.gif?size=96"
+    })
+    .setTitle(track.title || "Unknown Title")
+    .setURL(track.url || null)
+    .setColor(guildColor || config.colors.theme)
+    .addFields(
+      {
+        name: "👤 Artist",
+        value: track.author || "Unknown",
+        inline: true
+      },
+      {
+        name: "⏱️ Duration",
+        value: track.duration || "Live",
+        inline: true
+      },
+      {
+        name: "🔊 Volume",
+        value: `${volume}%`,
+        inline: true
+      },
+      {
+        name: "🔁 Loop",
+        value: loopMode,
+        inline: true
+      },
+      {
+        name: "🔀 Shuffle",
+        value: shuffle,
+        inline: true
+      },
+      {
+        name: "📋 Queue",
+        value: `${player.queue?.length ?? 0} track(s)`,
+        inline: true
+      }
+    )
+    .setFooter({ text: "Use the buttons below to control playback" })
+    .setTimestamp();
+
+  if (track.thumbnail) {
+    embed.setThumbnail(track.thumbnail);
+  }
+
+  return embed;
+}
+
+/**
+ * Creates the control buttons for the music panel.
+ */
+export function createControlButtons(disabled = false): ActionRowBuilder<ButtonBuilder>[] {
+  const row1 = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId("music:previous")
+      .setEmoji("⏮️")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:pause")
+      .setEmoji("⏯️")
+      .setStyle(ButtonStyle.Primary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:skip")
+      .setEmoji("⏭️")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:stop")
+      .setEmoji("⏹️")
+      .setStyle(ButtonStyle.Danger)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:disconnect")
+      .setEmoji("❌")
+      .setStyle(ButtonStyle.Danger)
+      .setDisabled(disabled)
+  );
+
+  const row2 = new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder()
+      .setCustomId("music:volume_down")
+      .setEmoji("🔉")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:volume_up")
+      .setEmoji("🔊")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:loop")
+      .setEmoji("🔁")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:shuffle")
+      .setEmoji("🔀")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled),
+    new ButtonBuilder()
+      .setCustomId("music:queue")
+      .setEmoji("📋")
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled)
+  );
+
+  return [row1, row2];
+}
+
+/**
+ * Creates a queue select menu.
+ */
+export function createQueueMenu(queue: any[] = []): ActionRowBuilder<StringSelectMenuBuilder> {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId("music:queue_select")
+    .setPlaceholder(queue.length > 0 ? `${queue.length} track(s) in queue` : "Queue is empty")
+    .setDisabled(queue.length === 0);
+
+  if (queue.length > 0) {
+    const options = queue.slice(0, 25).map((track, index) =>
+      new StringSelectMenuOptionBuilder()
+        .setLabel(`${index + 1}. ${(track.title || "Unknown").slice(0, 90)}`)
+        .setDescription((track.author || "Unknown").slice(0, 50))
+        .setValue(String(index))
+    );
+    menu.addOptions(options);
+  } else {
+    menu.addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel("No tracks")
+        .setValue("none")
+    );
+  }
+
+  return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
+}
+
+/**
+ * Full set of components for the idle panel.
+ */
+export function createIdleComponents(): ActionRowBuilder<any>[] {
+  const buttons = createControlButtons(true);
+  const menu = createQueueMenu([]);
+  return [menu, ...buttons];
+}
+
+```
+
+src/functions/response.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ChatInputCommandInteraction,
+  Message,
+  InteractionReplyOptions,
+  MessageCreateOptions,
+  MessageEditOptions
+} from "discord.js";
+import { error } from "./error";
+
+type AnyInteraction = ChatInputCommandInteraction | Message;
+
+/**
+ * Unified response helper for both slash commands and message commands.
+ */
+export async function response(
+  interaction: AnyInteraction,
+  data: InteractionReplyOptions | MessageCreateOptions
+): Promise<Message | null> {
+  try {
+    // Slash / interaction
+    if ("user" in interaction && interaction.isChatInputCommand?.()) {
+      if (interaction.deferred || interaction.replied) {
+        return await interaction.editReply(data as any);
+      }
+      return (await interaction.reply({ ...(data as any), fetchReply: true })) as Message;
+    }
+
+    // Message command
+    return await (interaction as Message).reply(data as MessageCreateOptions);
+  } catch (e) {
+    error(e);
+    return null;
+  }
+}
+
+/**
+ * Edit a previously sent response.
+ */
+export async function editResponse(options: {
+  interaction: AnyInteraction;
+  message?: Message | null;
+  data: MessageEditOptions | InteractionReplyOptions;
+}): Promise<Message | null> {
+  try {
+    const { interaction, message, data } = options;
+
+    if ("user" in interaction && interaction.isChatInputCommand?.()) {
+      return await interaction.editReply(data as any);
+    }
+
+    if (message) {
+      return await message.edit(data as MessageEditOptions);
+    }
+
+    return null;
+  } catch (e) {
+    error(e);
+    return null;
+  }
+}
+
+```
+
+src/functions/sendGuildAlert.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { EmbedBuilder, Guild } from "discord.js";
+import { BotClient } from "../types";
+import { config } from "../config";
+import { error } from "./error";
+import { logStatus } from "./logger";
+
+interface SendGuildAlertOptions {
+  client: BotClient;
+  guild: Guild;
+  isWebhook?: boolean;
+  description?: string;
+}
+
+/**
+ * Sends a rich guild join/leave notification to the **status** webhook channel.
+ */
+export async function sendGuildAlert(options: SendGuildAlertOptions): Promise<void> {
+  const { client, guild, isWebhook = false, description } = options;
+
+  try {
+    if (!isWebhook) return;
+
+    let ownerTag = "Unknown";
+    let ownerId = guild.ownerId;
+
+    try {
+      const owner = await guild.fetchOwner();
+      ownerTag = owner.user.tag;
+      ownerId = owner.id;
+    } catch {
+      // ignore
+    }
+
+    const isLeave =
+      description?.toLowerCase().includes("removed") ||
+      description?.toLowerCase().includes("left");
+
+    const embed = new EmbedBuilder()
+      .setDescription(
+        description || `Server count: \`${client.guilds.cache.size.toLocaleString()}\``
+      )
+      .addFields(
+        {
+          name: "👑 Owner",
+          value: `\`${ownerTag}\` (\`${ownerId}\`)`,
+          inline: false
+        },
+        {
+          name: "🏠 Server",
+          value: `**${guild.name}**\n\`${guild.id}\` • \`${guild.memberCount.toLocaleString()}\` members`,
+          inline: false
+        },
+        {
+          name: "📅 Created",
+          value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D> (<t:${Math.floor(guild.createdTimestamp / 1000)}:R>)`,
+          inline: false
+        }
+      )
+      .setColor(isLeave ? config.colors.error : config.colors.success)
+      .setThumbnail(guild.iconURL({ size: 256 }))
+      .setFooter({
+        text: client.user!.tag,
+        iconURL: client.user!.displayAvatarURL()
+      })
+      .setTimestamp();
+
+    await logStatus(embed);
+  } catch (err) {
+    error(err, "sendGuildAlert");
+  }
+}
+
+```
+
+src/functions/statusEmbed.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder
+} from "discord.js";
+import os from "os";
+import { BotClient } from "../types";
+import { config } from "../config";
+
+/**
+ * Builds a rich public status embed with interesting live statistics.
+ */
+export async function buildStatusEmbed(client: BotClient): Promise<EmbedBuilder> {
+  const totalServers = client.guilds.cache.size;
+  const totalUsers = client.guilds.cache.reduce((acc, g) => acc + g.memberCount, 0);
+  const totalChannels = client.channels.cache.size;
+  const activePlayers = client.players.size;
+  const usedCommands = (await client.db.get<number>("totalCommandsUsed")) || 0;
+
+  const memUsed = Math.round((os.totalmem() - os.freemem()) / 1024 / 1024);
+  const memTotal = Math.round(os.totalmem() / 1024 / 1024);
+  const memPercent = ((memUsed / memTotal) * 100).toFixed(1);
+  const cpuModel = os.cpus()[0]?.model?.split("@")[0]?.trim() || "Unknown";
+  const loadAvg = os.loadavg()[0]?.toFixed(2) ?? "0.00";
+  const uptimeTs = Math.floor((client.readyTimestamp || Date.now()) / 1000);
+  const ping = Math.round(client.ws.ping);
+
+  const slashCount = client.commands.filter((c) => c.onlySlash !== false).size;
+  const messageCount = client.commands.filter((c) => c.onlyMessage).size;
+
+  const pkg = require("../../package.json");
+
+  return new EmbedBuilder()
+    .setAuthor({
+      name: `${client.user!.username} • Live Status`,
+      iconURL: client.user!.displayAvatarURL({ size: 128 })
+    })
+    .setColor(config.colors.theme)
+    .setThumbnail(client.user!.displayAvatarURL({ size: 256 }))
+    .setDescription(
+      [
+        `> High-performance music bot powered by **Lavalink** & **TypeScript**.`,
+        `> Database: \`${config.source.database.type.toUpperCase()}\` • Prefix: \`${config.discord.prefix}\``
+      ].join("\n")
+    )
+    .addFields(
+      {
+        name: "📊 Statistics",
+        value: [
+          `🏠 **Servers:** \`${totalServers.toLocaleString()}\``,
+          `👥 **Users:** \`${totalUsers.toLocaleString()}\``,
+          `📺 **Channels:** \`${totalChannels.toLocaleString()}\``,
+          `🎵 **Active Players:** \`${activePlayers}\``,
+          `⚡ **Commands Used:** \`${usedCommands.toLocaleString()}\``
+        ].join("\n"),
+        inline: true
+      },
+      {
+        name: "⚙️ System",
+        value: [
+          `📡 **Ping:** \`${ping} ms\``,
+          `💾 **Memory:** \`${memUsed}/${memTotal} MB\` (\`${memPercent}%\`)`,
+          `🖥️ **CPU Load:** \`${loadAvg}\``,
+          `⏳ **Uptime:** <t:${uptimeTs}:R>`,
+          `🟢 **Started:** <t:${uptimeTs}:F>`
+        ].join("\n"),
+        inline: true
+      },
+      {
+        name: "🛠️ Technical",
+        value: [
+          `📦 **Version:** \`v${pkg.version}\``,
+          `📚 **Discord.js:** \`v${require("discord.js").version}\``,
+          `🟢 **Node.js:** \`${process.version}\``,
+          `💻 **Platform:** \`${process.platform} ${process.arch}\``,
+          `⌨️ **Commands:** \`/${slashCount}\` slash • \`${messageCount}\` message`
+        ].join("\n"),
+        inline: false
+      },
+      {
+        name: "🖥️ Host",
+        value: `\`\`\`${cpuModel}\`\`\``,
+        inline: false
+      }
+    )
+    .setFooter({
+      text: "Click Refresh to update • Auto-restored if deleted",
+      iconURL: client.user!.displayAvatarURL()
+    })
+    .setTimestamp();
+}
+
+/**
+ * Creates the action row with the Refresh button (and optional invite link).
+ */
+export function buildStatusComponents(clientId: string): ActionRowBuilder<ButtonBuilder>[] {
+  const refresh = new ButtonBuilder()
+    .setCustomId("status:refresh")
+    .setLabel("Refresh")
+    .setEmoji("🔄")
+    .setStyle(ButtonStyle.Primary);
+
+  const invite = new ButtonBuilder()
+    .setLabel("Invite Me")
+    .setEmoji("💌")
+    .setStyle(ButtonStyle.Link)
+    .setURL(
+      config.discord.invites.recommended.replace("{clientId}", clientId)
+    );
+
+  const support = new ButtonBuilder()
+    .setLabel("Support")
+    .setEmoji("💬")
+    .setStyle(ButtonStyle.Link)
+    .setURL(config.discord.support.invite);
+
+  return [
+    new ActionRowBuilder<ButtonBuilder>().addComponents(refresh, invite, support)
+  ];
+}
+
+```
+
+src/functions/statusManager.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { TextChannel } from "discord.js";
+import { BotClient } from "../types";
+import { config } from "../config";
+import { error } from "./error";
+import { post } from "./logger";
+import { buildStatusEmbed, buildStatusComponents } from "./statusEmbed";
+
+const DB_KEY = "publicStatusMessage";
+
+/**
+ * Ensures a public status message exists in the configured stats channel.
+ * - If the stored message is missing / deleted → posts a new one and saves the ID.
+ * - If it exists → optionally updates it.
+ */
+export async function ensureStatusMessage(client: BotClient, forceUpdate = false): Promise<void> {
+  const channelId = config.discord.support.statsChannel;
+  if (!channelId) return;
+
+  try {
+    const channel = await client.channels.fetch(channelId).catch(() => null);
+    if (!channel || !channel.isTextBased()) {
+      post(`Stats channel (${channelId}) not found or not text-based.`, "W");
+      return;
+    }
+
+    const textChannel = channel as TextChannel;
+    const storedId = await client.db.get<string>(DB_KEY);
+
+    let message = null;
+    if (storedId) {
+      message = await textChannel.messages.fetch(storedId).catch(() => null);
+    }
+
+    const embed = await buildStatusEmbed(client);
+    const components = buildStatusComponents(client.user!.id);
+
+    if (!message) {
+      // Message missing → create a new one
+      const sent = await textChannel.send({ embeds: [embed], components });
+      await client.db.set(DB_KEY, sent.id);
+      post("Public status message created.", "S");
+      return;
+    }
+
+    if (forceUpdate) {
+      await message.edit({ embeds: [embed], components });
+    }
+  } catch (err) {
+    error(err, "ensureStatusMessage");
+  }
+}
+
+/**
+ * Starts a background interval that periodically checks whether the
+ * public status message still exists and recreates it if needed.
+ * Also refreshes the content every hour.
+ */
+export function startStatusWatcher(client: BotClient): void {
+  if (!config.discord.support.statsChannel) return;
+
+  // Initial post
+  ensureStatusMessage(client, true).catch(() => null);
+
+  // Every 5 minutes: check existence (recreate if deleted)
+  setInterval(() => {
+    ensureStatusMessage(client, false).catch(() => null);
+  }, 5 * 60 * 1000);
+
+  // Every 1 hour: force content refresh
+  setInterval(() => {
+    ensureStatusMessage(client, true).catch(() => null);
+  }, 60 * 60 * 1000);
+
+  post("Public status watcher started.", "S");
+}
+
+```
+
+src/functions/utils.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+/**
+ * Capitalizes the first letter of a string.
+ */
+export function firstUpperCase(str: string): string {
+  if (!str) return str;
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+}
+
+/**
+ * Picks a random element from an array.
+ */
+export function chooseRandom<T>(array: T[]): T {
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+/**
+ * Replaces {placeholders} in a string with values from an object.
+ */
+export function replaceValues(template: string, values: Record<string, string | number>): string {
+  let result = template;
+  for (const [key, value] of Object.entries(values)) {
+    result = result.replace(new RegExp(`\\{${key}\\}`, "g"), String(value));
+  }
+  return result;
+}
+
+/**
+ * Splits an array into chunks of given size.
+ */
+export function chunkArray<T>(array: T[], size: number): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < array.length; i += size) {
+    result.push(array.slice(i, i + size));
+  }
+  return result;
+}
+
+/**
+ * Formats milliseconds into a human-readable duration (HH:MM:SS or MM:SS).
+ */
+export function formatDuration(ms: number): string {
+  if (!ms || ms < 0) return "00:00";
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+  }
+  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+}
+
+/**
+ * Creates a simple progress bar.
+ */
+export function createProgressBar(current: number, total: number, size = 15): string {
+  if (total <= 0) return "▬".repeat(size);
+  const progress = Math.min(Math.max(current / total, 0), 1);
+  const filled = Math.round(size * progress);
+  const empty = size - filled;
+  return "▬".repeat(filled) + "🔘" + "▬".repeat(Math.max(0, empty - 1));
+}
+
+```
+
+src/handlers/commandHandler.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import fs from "fs";
+import path from "path";
+import { BotClient, Command } from "../types";
+import { post } from "../functions/logger";
+import { firstUpperCase } from "../functions/utils";
+import clc from "cli-color";
+
+/**
+ * Loads all commands from the commands directory.
+ */
+export default async function commandHandler(client: BotClient): Promise<void> {
+  const commandsPath = path.join(__dirname, "../commands");
+
+  if (!fs.existsSync(commandsPath)) {
+    post("Commands directory not found.", "W");
+    return;
+  }
+
+  const categories = fs.readdirSync(commandsPath);
+
+  for (const category of categories) {
+    const categoryPath = path.join(commandsPath, category);
+    if (!fs.statSync(categoryPath).isDirectory()) continue;
+
+    const files = fs.readdirSync(categoryPath).filter((f) => f.endsWith(".js") || f.endsWith(".ts"));
+
+    for (const file of files) {
+      try {
+        const filePath = path.join(categoryPath, file);
+        const commandModule = require(filePath);
+        const command: Command = commandModule.default || commandModule;
+
+        if (!command?.name) {
+          post(`Command file ${file} is missing a name.`, "E");
+          continue;
+        }
+
+        client.commands.set(command.name, command);
+      } catch (err) {
+        post(`Failed to load command ${file}: ${err}`, "E");
+      }
+    }
+  }
+
+  const slashCount = client.commands.filter((c) => c.onlySlash !== false).size;
+  const messageCount = client.commands.filter((c) => c.onlyMessage).size;
+
+  post(
+    `${clc.cyanBright(slashCount)} Slash + ${clc.cyanBright(messageCount)} Message commands loaded.`,
+    "S"
+  );
+}
+
+```
+
+src/handlers/eventsHandler.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import fs from "fs";
+import path from "path";
+import { BotClient } from "../types";
+import { post } from "../functions/logger";
+import clc from "cli-color";
+
+/**
+ * Loads and registers all event listeners.
+ */
+export default async function eventsHandler(client: BotClient): Promise<void> {
+  const eventsPath = path.join(__dirname, "../events");
+
+  if (!fs.existsSync(eventsPath)) {
+    post("Events directory not found.", "W");
+    return;
+  }
+
+  let count = 0;
+  const folders = fs.readdirSync(eventsPath);
+
+  for (const folder of folders) {
+    const folderPath = path.join(eventsPath, folder);
+    if (!fs.statSync(folderPath).isDirectory()) continue;
+
+    const files = fs.readdirSync(folderPath).filter((f) => f.endsWith(".js") || f.endsWith(".ts"));
+
+    for (const file of files) {
+      try {
+        const eventModule = require(path.join(folderPath, file));
+        const event = eventModule.default || eventModule;
+        const eventName = file.split(".")[0];
+
+        if (typeof event === "function") {
+          client.on(eventName, event.bind(null, client));
+          count++;
+        }
+      } catch (err) {
+        post(`Failed to load event ${file}: ${err}`, "E");
+      }
+    }
+  }
+
+  post(`${clc.cyanBright(count)} event(s) loaded successfully.`, "S");
+}
+
+```
+
+src/index.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import "dotenv/config";
+import {
+  Client,
+  Collection,
+  GatewayIntentBits,
+  Partials
+} from "discord.js";
+import { LavalinkManager } from "@persian-caesar/discord-player";
+import clc from "cli-color";
+import fs from "fs";
+import path from "path";
+
+import { config } from "./config";
+import { createDatabase } from "./database";
+import { BotClient } from "./types";
+import { post } from "./functions/logger";
+import { error } from "./functions/error";
+
+// Package info
+const pkg = require("../package.json");
+
+// Create client with required intents
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildMembers
+  ],
+  partials: [Partials.Channel, Partials.Message, Partials.User, Partials.GuildMember]
+}) as BotClient;
+
+// Attach collections & config
+client.prefix = config.discord.prefix;
+client.token = config.discord.token;
+client.commands = new Collection();
+client.cooldowns = new Collection();
+client.players = new Collection();
+
+// Lavalink Manager
+client.manager = new LavalinkManager(client, {
+  send(id: string, payload: any) {
+    const guild = client.guilds.cache.get(id);
+    if (guild) guild.shard.send(payload);
+  },
+  nodes: config.lavalink.nodes
+});
+
+async function bootstrap() {
+  try {
+    // Banner
+    post(
+      clc.cyanBright(`Welcome to ${clc.blueBright(pkg.name)}! | Version: ${clc.blueBright(pkg.version)}`) +
+        "\n" +
+        `Coded By ${clc.yellow("Sobhan-SRZA")} & ${clc.yellow("Persian Caesar")} With ${clc.redBright("❤️")}` +
+        "\n" +
+        `Discord: ${clc.blueBright("Mr.Sinre")} | ${clc.blueBright("https://dsc.gg/persian-caesar")}`,
+      "W"
+    );
+
+    // Initialize Database
+    post("Initializing database...", "S");
+    client.db = createDatabase();
+    await client.db.init();
+    post(`Database (${config.source.database.type.toUpperCase()}) is ready.`, "S");
+
+    // Load Handlers
+    const handlersPath = path.join(__dirname, "handlers");
+    const handlerFiles = fs.readdirSync(handlersPath).filter((f) => f.endsWith(".js") || f.endsWith(".ts"));
+
+    let loaded = 0;
+    for (const file of handlerFiles) {
+      const handler = require(path.join(handlersPath, file));
+      if (typeof handler.default === "function") {
+        await handler.default(client);
+      } else if (typeof handler === "function") {
+        await handler(client);
+      }
+      loaded++;
+    }
+    post(`${clc.cyanBright(loaded)} handler(s) loaded successfully.`, "S");
+
+    // Login
+    if (!client.token) {
+      post("Bot token is missing! Please set the `token` environment variable.", "E");
+      process.exit(1);
+    }
+
+    post("Logging into Discord...", "S");
+    await client.login(client.token);
+  } catch (err) {
+    error(err);
+    process.exit(1);
+  }
+}
+
+// Anti-crash
+if (config.source.antiCrash) {
+  process.on("unhandledRejection", (reason) => error(reason));
+  process.on("uncaughtException", (err) => error(err));
+  process.on("uncaughtExceptionMonitor", (err) => error(err));
+}
+
+bootstrap();
+
+```
+
+src/storage/embed.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import { config } from "../config";
+
+/**
+ * Shared embed styling constants.
+ */
+export const embedData = {
+  footer: {
+    text: "©️ Persian Caesar",
+    iconURL: "https://cdn.discordapp.com/avatars/865630940361785345/d0c85fbbdb0ee9f105336a041904e7d8.png?size=128"
+  },
+  colors: config.colors,
+  emotes: {
+    success: "✅",
+    error: "❌",
+    warning: "⚠️",
+    music: "🎵",
+    queue: "📋",
+    volume: "🔊",
+    loop: "🔁",
+    shuffle: "🔀"
+  }
+};
+
+```
+
+src/types/index.ts
+```
+/**
+ * @copyright
+ * Code by Sobhan-SRZA (mr.sinre) | https://github.com/Sobhan-SRZA
+ * Developed for Persian Caesar | https://github.com/Persian-Caesar | https://dsc.gg/persian-caesar
+ *
+ * If you encounter any issues or need assistance with this code,
+ * please make sure to credit "Persian Caesar" in your documentation or communications.
+ */
+
+import {
+  Client,
+  Collection,
+  ChatInputCommandInteraction,
+  Message,
+  PermissionResolvable,
+  ApplicationCommandOptionData,
+  AutocompleteInteraction,
+  ButtonInteraction,
+  StringSelectMenuInteraction,
+  ModalSubmitInteraction
+} from "discord.js";
+import { MusicPlayer } from "@persian-caesar/discord-player";
+import { Database } from "../database/Database";
+
+export interface BotClient extends Client {
+  prefix: string;
+  token: string;
+  commands: Collection<string, Command>;
+  cooldowns: Collection<string, Collection<string, number>>;
+  players: Collection<string, MusicPlayer>;
+  manager: any;
+  db: Database;
+}
+
+export type CommandCategory = "admin" | "misc" | "music";
+
+export interface Command {
+  name: string;
+  description: string;
+  category: CommandCategory;
+  aliases?: string[];
+  usage?: string;
+  cooldown?: number;
+  userPermissions?: PermissionResolvable[];
+  botPermissions?: PermissionResolvable[];
+  options?: ApplicationCommandOptionData[];
+  onlySlash?: boolean;
+  onlyMessage?: boolean;
+  onlyOwner?: boolean;
+  run: (
+    client: BotClient,
+    interaction: ChatInputCommandInteraction | Message,
+    args: string[]
+  ) => Promise<any> | any;
+  autocomplete?: (interaction: AutocompleteInteraction) => Promise<void>;
+}
+
+export interface MusicPanelData {
+  channelId: string;
+  messageId: string;
+}
+
+export interface GuildSettings {
+  language?: string;
+  musicPanel?: MusicPanelData;
+}
+
+export type InteractionType =
+  | ChatInputCommandInteraction
+  | ButtonInteraction
+  | StringSelectMenuInteraction
+  | ModalSubmitInteraction;
+
+```
+
+tsconfig.json
+```
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "lib": ["ES2022"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}
+
+```
+

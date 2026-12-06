@@ -8,15 +8,18 @@
  */
 
 import { logError, post } from "./logger";
+import { isSilentDiscordError } from "./discordErrors";
 
 /**
  * Centralized error handler used across the entire codebase.
  * - Prints a colored message to the console
  * - Forwards the full stack to the dedicated **bugs** webhook
  * - Never throws (safe to call inside catch blocks)
+ * - Silently ignores Discord "Unknown interaction" / already-acknowledged errors
  */
 export function error(err: unknown, context?: string): void {
-  // Fire-and-forget – we don't want error logging to block execution
+  if (isSilentDiscordError(err)) return;
+
   logError(err, context).catch((loggerErr) => {
     post("Error logger itself failed!", "E");
     console.error(loggerErr);

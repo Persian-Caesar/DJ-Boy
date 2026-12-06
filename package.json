@@ -1,6 +1,6 @@
 {
   "name": "dj-boy",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "High-performance Discord music bot with custom music panel, Lavalink support, and dual database (JSON / MongoDB).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -9,7 +9,10 @@
     "start": "node dist/index.js",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "clean": "rimraf dist",
-    "rebuild": "npm run clean && npm run build"
+    "rebuild": "npm run clean && npm run build",
+    "sync-db": "ts-node --transpile-only scripts/sync-database.ts",
+    "sync-db:to-mongo": "ts-node --transpile-only scripts/sync-database.ts --to-mongo",
+    "sync-db:to-json": "ts-node --transpile-only scripts/sync-database.ts --to-json"
   },
   "keywords": [
     "discord",

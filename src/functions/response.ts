@@ -15,29 +15,32 @@ import {
   MessageEditOptions
 } from "discord.js";
 import { error } from "./error";
+import { isSilentDiscordError } from "./discordErrors";
 
 type AnyInteraction = ChatInputCommandInteraction | Message;
 
+export { isSilentDiscordError };
+
 /**
  * Unified response helper for both slash commands and message commands.
+ * Silently ignores expired / already-acknowledged interactions.
  */
 export async function response(
   interaction: AnyInteraction,
   data: InteractionReplyOptions | MessageCreateOptions
 ): Promise<Message | null> {
   try {
-    // Slash / interaction
-    if ("user" in interaction && interaction.isChatInputCommand?.()) {
-      if (interaction.deferred || interaction.replied) {
-        return await interaction.editReply(data as any);
+    if ("user" in interaction && typeof (interaction as any).isChatInputCommand === "function") {
+      const i = interaction as ChatInputCommandInteraction;
+      if (i.deferred || i.replied) {
+        return (await i.editReply(data as any)) as Message;
       }
-      return (await interaction.reply({ ...(data as any), fetchReply: true })) as Message;
+      return (await i.reply({ ...(data as any), fetchReply: true })) as Message;
     }
 
-    // Message command
     return await (interaction as Message).reply(data as MessageCreateOptions);
   } catch (e) {
-    error(e);
+    if (!isSilentDiscordError(e)) error(e);
     return null;
   }
 }
@@ -53,8 +56,11 @@ export async function editResponse(options: {
   try {
     const { interaction, message, data } = options;
 
-    if ("user" in interaction && interaction.isChatInputCommand?.()) {
-      return await interaction.editReply(data as any);
+    if ("user" in interaction && typeof (interaction as any).isChatInputCommand === "function") {
+      const i = interaction as ChatInputCommandInteraction;
+      if (i.deferred || i.replied) {
+        return (await i.editReply(data as any)) as Message;
+      }
     }
 
     if (message) {
@@ -63,7 +69,38 @@ export async function editResponse(options: {
 
     return null;
   } catch (e) {
-    error(e);
+    if (!isSilentDiscordError(e)) error(e);
     return null;
+  }
+}
+
+/**
+ * Safely acknowledge an interaction (defer or reply) without throwing
+ * on unknown / already-acknowledged cases.
+ * Returns true if acknowledged successfully.
+ */
+export async function safeDefer(
+  interaction: {
+    deferUpdate?: () => Promise<any>;
+    deferReply?: (o?: any) => Promise<any>;
+    deferred: boolean;
+    replied: boolean;
+  },
+  options?: { ephemeral?: boolean; update?: boolean }
+): Promise<boolean> {
+  try {
+    if (interaction.deferred || interaction.replied) return true;
+
+    if (options?.update && typeof interaction.deferUpdate === "function") {
+      await interaction.deferUpdate();
+    } else if (typeof interaction.deferReply === "function") {
+      await interaction.deferReply({
+        flags: options?.ephemeral ? 64 : undefined
+      });
+    }
+    return true;
+  } catch (e) {
+    if (!isSilentDiscordError(e)) error(e);
+    return false;
   }
 }
