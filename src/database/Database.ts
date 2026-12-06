@@ -15,7 +15,7 @@ export abstract class Database {
   abstract init(): Promise<void>;
   abstract get<T = any>(key: string): Promise<T | null>;
   abstract set<T = any>(key: string, value: T): Promise<T>;
-  abstract delete(key: string): Promise<boolean>;
+  abstract delete(key: string): Promise<boolean | number>;
   abstract has(key: string): Promise<boolean>;
   abstract add(key: string, value: number): Promise<number>;
   abstract sub(key: string, value: number): Promise<number>;

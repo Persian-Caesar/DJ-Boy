@@ -14,14 +14,27 @@ import { error } from "./error";
 import { post } from "./logger";
 import { buildStatusEmbed, buildStatusComponents } from "./statusEmbed";
 
-const DB_KEY = "publicStatusMessage";
+const DB_KEY_MESSAGE = "publicStatusMessage";
+const DB_KEY_LAST_POST = "publicStatusLastPost";
+
+/** Returns YYYY-MM-DD for the current UTC day */
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 /**
  * Ensures a public status message exists in the configured stats channel.
- * - If the stored message is missing / deleted → posts a new one and saves the ID.
- * - If it exists → optionally updates it.
+ *
+ * Behaviour (no spam):
+ * - On bot start: create the message only if it is missing.
+ * - If the message was deleted: recreate at most once per calendar day
+ *   (or immediately on the next bot restart).
+ * - Content is never auto-refreshed on a timer — only via the Refresh button.
  */
-export async function ensureStatusMessage(client: BotClient, forceUpdate = false): Promise<void> {
+export async function ensureStatusMessage(
+  client: BotClient,
+  options: { forceCreate?: boolean; forceUpdate?: boolean } = {}
+): Promise<void> {
   const channelId = config.discord.support.statsChannel;
   if (!channelId) return;
 
@@ -33,52 +46,59 @@ export async function ensureStatusMessage(client: BotClient, forceUpdate = false
     }
 
     const textChannel = channel as TextChannel;
-    const storedId = await client.db.get<string>(DB_KEY);
+    const storedId = await client.db.get<string>(DB_KEY_MESSAGE);
+    const lastPostDay = await client.db.get<string>(DB_KEY_LAST_POST);
 
     let message = null;
     if (storedId) {
       message = await textChannel.messages.fetch(storedId).catch(() => null);
     }
 
-    const embed = await buildStatusEmbed(client);
-    const components = buildStatusComponents(client.user!.id);
-
-    if (!message) {
-      // Message missing → create a new one
-      const sent = await textChannel.send({ embeds: [embed], components });
-      await client.db.set(DB_KEY, sent.id);
-      post("Public status message created.", "S");
+    // Message still exists → optional content update only when explicitly requested
+    if (message) {
+      if (options.forceUpdate) {
+        const embed = await buildStatusEmbed(client);
+        const components = buildStatusComponents(client.user!.id);
+        await message.edit({ embeds: [embed], components }).catch(() => null);
+      }
       return;
     }
 
-    if (forceUpdate) {
-      await message.edit({ embeds: [embed], components });
+    // Message is missing. May we create a new one?
+    const canCreate =
+      options.forceCreate === true || // bot restart / explicit
+      lastPostDay !== todayKey(); // not yet posted today
+
+    if (!canCreate) {
+      // Already posted once today and it got deleted — wait until tomorrow or next restart
+      return;
     }
+
+    const embed = await buildStatusEmbed(client);
+    const components = buildStatusComponents(client.user!.id);
+
+    const sent = await textChannel.send({ embeds: [embed], components });
+    await client.db.set(DB_KEY_MESSAGE, sent.id);
+    await client.db.set(DB_KEY_LAST_POST, todayKey());
+    post("Public status message created.", "S");
   } catch (err) {
     error(err, "ensureStatusMessage");
   }
 }
 
 /**
- * Starts a background interval that periodically checks whether the
- * public status message still exists and recreates it if needed.
- * Also refreshes the content every hour.
+ * Starts the status system.
+ * - Creates the message on startup if missing.
+ * - Does NOT run periodic recreate / refresh intervals (no spam).
+ * - Refresh is handled exclusively by the "status:refresh" button.
+ * - If the message is deleted mid-day it stays gone until the next day
+ *   or the next bot restart.
  */
 export function startStatusWatcher(client: BotClient): void {
   if (!config.discord.support.statsChannel) return;
 
-  // Initial post
-  ensureStatusMessage(client, true).catch(() => null);
+  // On every bot start: create the message if it does not exist
+  ensureStatusMessage(client, { forceCreate: true }).catch(() => null);
 
-  // Every 5 minutes: check existence (recreate if deleted)
-  setInterval(() => {
-    ensureStatusMessage(client, false).catch(() => null);
-  }, 5 * 60 * 1000);
-
-  // Every 1 hour: force content refresh
-  setInterval(() => {
-    ensureStatusMessage(client, true).catch(() => null);
-  }, 60 * 60 * 1000);
-
-  post("Public status watcher started.", "S");
+  post("Public status watcher started (create-on-start / once-per-day recreate).", "S");
 }

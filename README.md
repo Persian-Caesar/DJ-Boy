@@ -2,7 +2,7 @@
 
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-0.8.1-blue)
 ![License](https://img.shields.io/badge/license-BSD--3--Clause-green)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)
@@ -82,20 +82,20 @@ npm run dev
 
 ## ⚙️ Configuration
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `token` | Discord bot token | — |
-| `prefix` | Message command prefix | `!` |
-| `default_language` | Default language (`en` / `fa`) | `en` |
-| `database_type` | `json` or `mongodb` | `json` |
-| `database_mongoURL` | MongoDB connection string | — |
-| `status_activity` | JSON array of status texts | — |
-| `status_type` | JSON array of activity types | — |
-| `status_presence` | JSON array of presence statuses | `["online"]` |
-| `support_stats` | Public channel ID for live status message | — |
-| `anti_crash` | Enable process error handlers | `true` |
-| `logger` | Send logs to Discord webhooks | `true` |
-| `owners` | JSON array of owner user IDs | `[]` |
+| Variable            | Description                               | Default      |
+| ------------------- | ----------------------------------------- | ------------ |
+| `token`             | Discord bot token                         | —            |
+| `prefix`            | Message command prefix                    | `!`          |
+| `default_language`  | Default language (`en` / `fa`)            | `en`         |
+| `database_type`     | `json` or `mongodb`                       | `json`       |
+| `database_mongoURL` | MongoDB connection string                 | —            |
+| `status_activity`   | JSON array of status texts                | —            |
+| `status_type`       | JSON array of activity types              | —            |
+| `status_presence`   | JSON array of presence statuses           | `["online"]` |
+| `support_stats`     | Public channel ID for live status message | —            |
+| `anti_crash`        | Enable process error handlers             | `true`       |
+| `logger`            | Send logs to Discord webhooks             | `true`       |
+| `owners`            | JSON array of owner user IDs              | `[]`         |
 
 Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedCommands}`
 
@@ -103,21 +103,21 @@ Supported status placeholders: `{members}`, `{servers}`, `{prefix}`, `{usedComma
 
 Create **three** webhooks in three different channels and put their URLs in `.env`:
 
-| Variable | Purpose |
-|----------|---------|
+| Variable             | Purpose                          |
+| -------------------- | -------------------------------- |
 | `webhook_status_url` | Guild join/leave & system status |
-| `webhook_bugs_url` | Runtime errors & exceptions |
-| `webhook_report_url` | User reports |
+| `webhook_bugs_url`   | Runtime errors & exceptions      |
+| `webhook_report_url` | User reports                     |
 
 Optional: `webhook_*_username` and `webhook_*_avatar` for each.
 
 ### Public Live Status
 
 Set `support_stats` to a channel ID. The bot will:
-1. Post a rich status embed (servers, users, memory, CPU, uptime, ping, version…)
+1. Post a rich status embed (servers, users, memory, CPU, uptime, ping, version…) on startup if missing
 2. Add a **Refresh** button + Invite / Support links
-3. Automatically recreate the message if someone deletes it (checked every 5 min)
-4. Auto-refresh content every hour
+3. Content is updated **only** when someone clicks the Refresh button (no timed spam)
+4. If the message is deleted, it is recreated at most **once per day** (or on the next bot restart)
 
 ---
 
@@ -137,11 +137,11 @@ Set `support_stats` to a channel ID. The bot will:
 
 ## 🛠️ Available Commands
 
-| Command | Description | Permissions |
-|---------|-------------|-------------|
-| `/setup [channel]` | Create the music panel | Manage Channels, Manage Guild |
-| `/help` | Interactive command list | — |
-| `/ping` | Latency & database info | — |
+| Command            | Description              | Permissions                   |
+| ------------------ | ------------------------ | ----------------------------- |
+| `/setup [channel]` | Create the music panel   | Manage Channels, Manage Guild |
+| `/help`            | Interactive command list | —                             |
+| `/ping`            | Latency & database info  | —                             |
 
 Message aliases are also supported (e.g. `!setup`, `!h`, `!ping`).
 
@@ -164,19 +164,46 @@ database_mongoURL=mongodb+srv://user:pass@cluster.mongodb.net/djboy
 
 ---
 
+## 🔄 Database Sync (JSON ↔ MongoDB)
+
+You can migrate data between the two backends **without starting the bot**:
+
+```bash
+# JSON → MongoDB
+npm run sync-db:to-mongo
+
+# MongoDB → JSON
+npm run sync-db:to-json
+
+# Optional flags
+npx ts-node scripts/sync-database.ts --to-mongo --clear-target   # wipe target first
+npx ts-node scripts/sync-database.ts --to-mongo --dry-run        # preview only
+```
+
+Requires `database_mongoURL` in your `.env`.
+
+---
+
 ## 📁 Project Structure
 
 ```
 dj-boy/
 ├── src/
 │   ├── commands/          # Slash & message commands
-│   ├── events/            # Discord event handlers
+│   ├── events/
+│   │   ├── interaction/   # Unified interactionCreate (slash + buttons)
+│   │   ├── message/       # Prefix commands
+│   │   ├── music/         # Music panel message handler
+│   │   ├── guild/         # Join / leave alerts
+│   │   └── ready/         # Startup, status, slash register
 │   ├── database/          # JSON + MongoDB implementations
 │   ├── functions/         # Shared utilities & UI builders
 │   ├── handlers/          # Command & event loaders
 │   ├── types/             # TypeScript interfaces
 │   ├── config.ts          # Central configuration
 │   └── index.ts           # Entry point
+├── scripts/
+│   └── sync-database.ts   # Offline JSON ↔ MongoDB migration
 ├── dist/                  # Compiled JavaScript
 ├── .env.example
 ├── package.json

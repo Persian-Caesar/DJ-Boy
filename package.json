@@ -1,15 +1,19 @@
 {
   "name": "dj-boy",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "High-performance Discord music bot with custom music panel, Lavalink support, and dual database (JSON / MongoDB).",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "type": "commonjs",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "clean": "rimraf dist",
-    "rebuild": "npm run clean && npm run build"
+    "rebuild": "npm run clean && npm run build",
+    "sync-db": "ts-node --transpile-only scripts/sync-database.ts",
+    "sync-db:to-mongo": "ts-node --transpile-only scripts/sync-database.ts --to-mongo",
+    "sync-db:to-json": "ts-node --transpile-only scripts/sync-database.ts --to-json"
   },
   "keywords": [
     "discord",
@@ -33,18 +37,18 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "@persian-caesar/discord-player": "^1.2.0",
+    "@persian-caesar/discord-player": "^1.2.1",
     "cli-color": "^2.0.4",
-    "discord.js": "^14.16.3",
-    "dotenv": "^16.4.5",
-    "mongoose": "^8.8.3",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.6.1",
+    "mongoose": "^8.24.12",
     "opusscript": "^0.0.8",
     "quick.db": "^9.1.7",
     "write-file-atomic": "^6.0.0"
   },
   "devDependencies": {
     "@types/cli-color": "^2.0.6",
-    "@types/node": "^22.10.1",
+    "@types/node": "^22.20.7",
     "rimraf": "^6.0.1",
     "ts-node": "^10.9.2",
     "ts-node-dev": "^2.0.0",
